@@ -81,14 +81,21 @@
       "Math", "English", "AI Basics", "Git", "Linux", "Cloud", "Security", "Productivity"];
     const posts = [
       {
+        title: "Decoder-only Transformers and Causal Attention",
+        excerpt: "Why every token in an LLM can look back but never forward, and how this compares with ViT and DETR.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/decoder-only-transformers.html",
+      },
+      {
         title: "Tokenization: How LLMs Read Text",
         excerpt: "LLMs read tokens, not words. Learn how BPE and SentencePiece work, and why Vietnamese text uses more tokens.",
         topic: "LLM Basics",
         date: "2026-12-10",
         url: "lessons/tokenization.html",
       },
-      ...Array.from({ length: 9 }, (_, i) => ({
-        title: `Sample lesson ${i + 2}: an example title for a daily lesson`,
+      ...Array.from({ length: 8 }, (_, i) => ({
+        title: `Sample lesson ${i + 3}: an example title for a daily lesson`,
         excerpt: "This is a short dummy summary. It explains what you will learn in this lesson in one or two simple sentences.",
         topic: topics[(i + 1) % topics.length],
         date: `2026-12-${String(9 - i).padStart(2, "0")}`,
@@ -106,8 +113,8 @@
 
     document.getElementById("post-list").innerHTML = rest.map((p) => `
       <li class="post-item">
-        <a href="#">${thumb("Lesson")}</a>
-        <div>${meta(p)}<h3><a href="#">${p.title}</a></h3><p class="excerpt">${p.excerpt}</p></div>
+        <a href="${p.url}" tabindex="-1">${thumb("Lesson")}</a>
+        <div>${meta(p)}<h3><a href="${p.url}">${p.title}</a></h3><p class="excerpt">${p.excerpt}</p></div>
       </li>`).join("");
 
     document.getElementById("highlights").innerHTML = posts.slice(0, 6).map((p, i) => `

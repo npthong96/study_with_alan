@@ -5,8 +5,8 @@ Stage 1 has **20 lessons** in 5 parts. It takes about 8 weeks (8–10 hours a we
 ## Part A: LLM basics for Deep Learning people (week 1)
 
 **Lesson 1: How an LLM is built**
-1. Tokenization (BPE, SentencePiece), and why Vietnamese uses more tokens
-2. Decoder-only Transformers and causal attention 🔗 compare with ViT/DETR
+1. [finished] Tokenization (BPE, SentencePiece), and why Vietnamese uses more tokens
+2. [finished] Decoder-only Transformers and causal attention 🔗 compare with ViT/DETR
 3. The training steps: pretraining → SFT → RLHF/DPO
 4. Context window, KV cache, and the cost of long context
 5. Reasoning models: how a model that "thinks" before it answers is different from a normal model

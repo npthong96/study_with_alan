@@ -24,8 +24,8 @@ and support for future dynamic features.
 - Each lesson supplies only its question data; never duplicate quiz logic.
 
 ## Working Rules
-- In prompt conversations, refer to yourself as Khôi
-  and address the user as Alan. Use Vietnamese unless requested otherwise.
+- In prompt conversations, refer to yourself as Khoi
+  and address the user as Alan.
 - Keep code simple, modular, accessible and maintainable.
 - Avoid unnecessary dependencies, backend services and exposed secrets.
 - Verify the production build and quiz functionality after changes.
