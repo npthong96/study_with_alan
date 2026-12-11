@@ -7,23 +7,23 @@ Stage 1 has **20 lessons** in 5 parts. It takes about 8 weeks (8–10 hours a we
 **Lesson 1: How an LLM is built**
 1. [finished] Tokenization (BPE, SentencePiece), and why Vietnamese uses more tokens
 2. [finished] Decoder-only Transformers and causal attention 🔗 compare with ViT/DETR
-3. The training steps: pretraining → SFT → RLHF/DPO
-4. Context window, KV cache, and the cost of long context
-5. Reasoning models: how a model that "thinks" before it answers is different from a normal model
+3. [finished] The training steps: pretraining → SFT → RLHF/DPO
+4. [finished] Context window, KV cache, and the cost of long context
+5. [finished] Reasoning models: how a model that "thinks" before it answers is different from a normal model
 
 **Lesson 2: How text is generated**
-1. From logits to sampling: greedy, temperature, top-k, top-p
-2. Stop sequences, max tokens, and streaming output
-3. Why LLMs hallucinate (make things up)
-4. Determinism, and how to get the same result again
-5. Reading log-probabilities to measure confidence 🔗 like confidence scores in detection
+1. [finished] From logits to sampling: greedy, temperature, top-k, top-p
+2. [finished] Stop sequences, max tokens, and streaming output
+3. [finished] Why LLMs hallucinate (make things up)
+4. [finished] Determinism, and how to get the same result again
+5. [finished] Reading log-probabilities to measure confidence 🔗 like confidence scores in detection
 
 **Lesson 3: Models and how to run them**
-1. Closed models through an API vs. open models (Qwen, Llama, Gemma…)
-2. Running models on your own machine with Ollama / llama.cpp
-3. An introduction to vLLM and serving ideas
-4. Measuring cost per token, latency, and throughput
-5. How to choose a model for your task, budget, and data rules
+1. [finished] Closed models through an API vs. open models (Qwen, Llama, Gemma…)
+2. [finished] Running models on your own machine with Ollama / llama.cpp
+3. [finished] An introduction to vLLM and serving ideas
+4. [finished] Measuring cost per token, latency, and throughput
+5. [finished] How to choose a model for your task, budget, and data rules
 
 ---
 

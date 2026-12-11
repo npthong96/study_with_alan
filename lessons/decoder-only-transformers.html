@@ -3,23 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Decoder-only Transformers and Causal Attention | Study with Alan</title>
+  <title>LLM Basics - 2 · Decoder-only Transformers and Causal Attention | Study with Alan</title>
   <meta name="description" content="How GPT-style decoder-only Transformers work, what causal attention is, and how they compare with ViT and DETR." />
-  <meta name="theme-color" content="#00796b" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="stylesheet" href="../assets/site.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="container">
       <div class="header-top">
-        <div>
-          <a href="../index.html" class="logo">Study with <span>Alan</span></a>
-          <p class="tagline">Learn something new every day</p>
-        </div>
+        <a href="../index.html" class="logo">Study with Alan</a>
         <div class="header-actions">
-          <input class="search" type="search" placeholder="Search lessons…" aria-label="Search lessons" />
-          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">🌓</button>
-          <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">☰</button>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
         </div>
       </div>
       <nav class="main-nav" id="main-nav" aria-label="Main">
@@ -36,9 +31,8 @@
 
   <main class="container">
     <article class="lesson">
-      <p class="breadcrumbs"><a href="../index.html">Home</a> › LLM, RAG &amp; Agents › Part A › Lesson 1.2</p>
       <span class="tag">LLM Basics</span> <span class="meta">· <time datetime="2026-12-11">2026-12-11</time> · 15 min read</span>
-      <h1>Decoder-only Transformers and Causal Attention</h1>
+      <h1><span class="title-num">LLM Basics - 2</span> Decoder-only Transformers and Causal Attention</h1>
       <p class="excerpt">Almost every modern LLM (GPT, Llama, Qwen, Gemma…) uses the same design: a <strong>decoder-only Transformer</strong>. Its key trick is <strong>causal attention</strong>: each token can look back, but never forward. You already know attention from ViT and DETR, so this lesson focuses on what is different.</p>
 
       <section class="objectives" aria-labelledby="obj-title">
@@ -51,6 +45,18 @@
         </ul>
       </section>
 
+      <nav class="toc" aria-label="On this page">
+        <strong>In this lesson</strong>
+        <ol>
+          <li><a href="#section-1">Three kinds of Transformers</a></li>
+          <li><a href="#section-2">Inside a decoder-only model</a></li>
+          <li><a href="#section-3">Causal attention</a></li>
+          <li><a href="#section-4">Training is parallel, generation is not</a></li>
+          <li><a href="#section-5">Compare with ViT and DETR</a></li>
+        </ol>
+      </nav>
+
+      <section class="chapter" id="section-1">
       <h2>1. Three kinds of Transformers</h2>
       <p>The first Transformer (2017) had two parts: an <strong>encoder</strong> that reads the input and a <strong>decoder</strong> that writes the output. Later, people found that you can keep just one part:</p>
       <table>
@@ -62,7 +68,9 @@
         </tbody>
       </table>
       <p>Decoder-only won for LLMs because it is simple and fits one task perfectly: <strong>predict the next token</strong>. Any text on the internet is training data for this task, and no labels are needed.</p>
+      </section>
 
+      <section class="chapter" id="section-2">
       <h2>2. Inside a decoder-only model</h2>
       <figure class="figure">
         <svg id="arch" viewBox="0 0 520 430" role="img" aria-labelledby="arch-title">
@@ -97,10 +105,12 @@
         <li>The self-attention is <strong>masked</strong> (causal). This is the topic of the next section.</li>
         <li>There is no cross-attention, because there is no encoder to look at.</li>
       </ol>
+      </section>
 
+      <section class="chapter" id="section-3">
       <h2>3. Causal attention</h2>
       <p>In self-attention, each token makes a <em>query</em> and compares it with the <em>keys</em> of the other tokens. This gives a score for every pair. In a decoder-only model we add one rule:</p>
-      <p class="note">🔒 <strong>A token may only look at itself and the tokens before it.</strong> It may never look at future tokens.</p>
+      <p class="note"><strong>A token may only look at itself and the tokens before it.</strong> It may never look at future tokens.</p>
       <p>Why? Because the model's job is to predict the next token. If it could see the future, it would just copy the answer and learn nothing.</p>
 
       <h3>How the mask works</h3>
@@ -115,6 +125,8 @@
       </table>
       <p>The mask is a lower-triangle matrix. Try it below. Click a token on the left to see which tokens it can look at. Then switch to "Bidirectional" to see how ViT or BERT attention works.</p>
 
+      <details class="lab">
+        <summary>Interactive lab — explore the attention mask</summary>
       <div class="demo" id="mask-demo">
         <label for="mask-text">Your sentence (words are used as tokens here)</label>
         <input type="text" id="mask-text" value="The cat sat on the mat" />
@@ -125,7 +137,10 @@
         <div class="mask-wrap"><table class="mask" id="mask-table"></table></div>
         <p class="stat" id="mask-info" aria-live="polite"></p>
       </div>
+      </details>
+      </section>
 
+      <section class="chapter" id="section-4">
       <h2>4. Training is parallel, generation is not</h2>
       <h3>Training: all positions at once</h3>
       <p>Thanks to the mask, one forward pass gives a prediction at <strong>every position</strong>. For the text "The cat sat on the mat", the model learns all of these at the same time:</p>
@@ -144,6 +159,8 @@
       <h3>Generation: one token at a time</h3>
       <p>When the model writes, it does not know the future text. So it must work in a loop: predict one token, add it to the input, and run again. This is called <strong>autoregressive</strong> generation. Click the button to see the loop.</p>
 
+      <details class="lab">
+        <summary>Interactive lab — generate one token at a time</summary>
       <div class="demo" id="gen-demo">
         <div class="chips" id="gen-chips"></div>
         <div class="demo-row">
@@ -152,9 +169,12 @@
         </div>
         <p class="stat" id="gen-info" aria-live="polite"></p>
       </div>
+      </details>
       <p>This loop is why long answers are slow, and why the next lessons talk about the <strong>KV cache</strong>: a way to avoid recomputing the old tokens in every step.</p>
+      </section>
 
-      <h2>5. Compare with ViT and DETR 🔗</h2>
+      <section class="chapter" id="section-5">
+      <h2>5. Compare with ViT and DETR</h2>
       <table>
         <thead><tr><th></th><th>ViT</th><th>DETR</th><th>Decoder-only LLM</th></tr></thead>
         <tbody>
@@ -166,7 +186,9 @@
         </tbody>
       </table>
       <p>An interesting point: DETR has a "decoder", but it is <strong>not</strong> autoregressive. It predicts all boxes in parallel, because boxes have no natural order. Text has an order, so an LLM uses a causal mask and writes left to right.</p>
+      </section>
 
+      <section class="chapter" id="section-6">
       <h2>Key takeaways</h2>
       <ul>
         <li>Modern LLMs are <strong>decoder-only</strong> Transformers: embeddings → N blocks of masked self-attention + MLP → next-token probabilities.</li>
@@ -175,10 +197,14 @@
         <li>Generation is <strong>autoregressive</strong>: one token per step, which makes it slow.</li>
         <li>ViT uses bidirectional attention; DETR's decoder predicts a set in parallel; an LLM predicts a sequence step by step.</li>
       </ul>
+      </section>
 
+      <section class="chapter" id="section-7">
       <h2>Quiz</h2>
       <div id="quiz"><noscript>Please turn on JavaScript to use the quiz.</noscript></div>
+      </section>
 
+      <section class="chapter" id="section-8">
       <h2>References</h2>
       <ul>
         <li>Vaswani et al. (2017). <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>. The original Transformer.</li>
@@ -187,10 +213,11 @@
         <li>Carion et al. (2020). <a href="https://arxiv.org/abs/2005.12872">End-to-End Object Detection with Transformers</a>. DETR.</li>
         <li>Karpathy. <a href="https://github.com/karpathy/nanoGPT">nanoGPT</a>: a small, readable GPT in PyTorch. A good place to see the causal mask in code.</li>
       </ul>
+      </section>
 
       <nav class="lesson-nav" aria-label="Lessons">
-        <a href="tokenization.html">← Lesson 1.1: Tokenization</a>
-        <span></span>
+        <a href="tokenization.html">← LLM Basics - 1: Tokenization</a>
+        <a href="training-steps.html">LLM Basics - 3: The Training Steps →</a>
       </nav>
     </article>
   </main>

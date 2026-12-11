@@ -1,25 +1,28 @@
-// Shared page behavior: theme toggle and mobile menu.
+// Shared page behavior: light/dark theme button and footer year.
 (function () {
-  // Theme toggle (remembers choice)
   const root = document.documentElement;
-  const saved = localStorage.getItem("theme");
-  // Default is the white (light) theme; dark only when the user picks it.
-  if (saved === "dark") root.dataset.theme = "dark";
-  document.getElementById("theme-toggle").addEventListener("click", () => {
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
-    localStorage.setItem("theme", next);
-  });
+  const button = document.getElementById("theme-toggle");
 
-  // Mobile menu
-  const menuBtn = document.getElementById("menu-toggle");
-  const nav = document.getElementById("main-nav");
-  menuBtn.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", open);
-  });
+  function setTheme(dark) {
+    if (dark) root.dataset.theme = "dark";
+    else delete root.dataset.theme;
+    if (button) {
+      button.textContent = dark ? "Light mode" : "Dark mode";
+      button.setAttribute("aria-pressed", String(dark));
+    }
+  }
 
-  // Footer year
+  // The default is the light theme; dark only when the reader picks it.
+  setTheme(localStorage.getItem("theme") === "dark");
+
+  if (button) {
+    button.addEventListener("click", () => {
+      const dark = root.dataset.theme !== "dark";
+      setTheme(dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    });
+  }
+
   const yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();

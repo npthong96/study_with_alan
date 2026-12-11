@@ -3,23 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tokenization: How LLMs Read Text | Study with Alan</title>
+  <title>LLM Basics - 1 · Tokenization: How LLMs Read Text | Study with Alan</title>
   <meta name="description" content="What tokens are, how BPE and SentencePiece work, and why Vietnamese text uses more tokens." />
-  <meta name="theme-color" content="#00796b" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="stylesheet" href="../assets/site.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="container">
       <div class="header-top">
-        <div>
-          <a href="../index.html" class="logo">Study with <span>Alan</span></a>
-          <p class="tagline">Learn something new every day</p>
-        </div>
+        <a href="../index.html" class="logo">Study with Alan</a>
         <div class="header-actions">
-          <input class="search" type="search" placeholder="Search lessons…" aria-label="Search lessons" />
-          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">🌓</button>
-          <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">☰</button>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
         </div>
       </div>
       <nav class="main-nav" id="main-nav" aria-label="Main">
@@ -36,9 +31,8 @@
 
   <main class="container">
     <article class="lesson">
-      <p class="breadcrumbs"><a href="../index.html">Home</a> › LLM, RAG &amp; Agents › Part A › Lesson 1.1</p>
       <span class="tag">LLM Basics</span> <span class="meta">· <time datetime="2026-12-10">2026-12-10</time> · 15 min read</span>
-      <h1>Tokenization: How LLMs Read Text</h1>
+      <h1><span class="title-num">LLM Basics - 1</span> Tokenization: How LLMs Read Text</h1>
       <p class="excerpt">An LLM never sees letters or words. It sees <strong>tokens</strong>. In this lesson you learn what tokens are, how BPE and SentencePiece make them, and why Vietnamese text often needs more tokens than English.</p>
 
       <section class="objectives" aria-labelledby="obj-title">
@@ -51,6 +45,17 @@
         </ul>
       </section>
 
+      <nav class="toc" aria-label="On this page">
+        <strong>In this lesson</strong>
+        <ol>
+          <li><a href="#section-1">What is a token?</a></li>
+          <li><a href="#section-2">BPE: Byte Pair Encoding</a></li>
+          <li><a href="#section-3">SentencePiece and byte-level BPE</a></li>
+          <li><a href="#section-4">Why Vietnamese uses more tokens</a></li>
+        </ol>
+      </nav>
+
+      <section class="chapter" id="section-1">
       <h2>1. What is a token?</h2>
       <p>A neural network works with numbers, not text. So before an LLM can read a sentence, we must cut the text into small pieces and give each piece a number. Each piece is a <strong>token</strong>. The list of all pieces the model knows is the <strong>vocabulary</strong>. Modern LLMs often have a vocabulary of about 32,000 to 200,000 tokens.</p>
 
@@ -93,7 +98,9 @@
         </tbody>
       </table>
       <p>LLMs use subword tokens. For example, a common word like <code>the</code> is one token, but a rare word like <code>tokenization</code> may become <code>token</code> + <code>ization</code>.</p>
+      </section>
 
+      <section class="chapter" id="section-2">
       <h2>2. BPE: Byte Pair Encoding</h2>
       <p>BPE learns the vocabulary from a large amount of text. The idea is very simple:</p>
       <ol>
@@ -104,6 +111,8 @@
       </ol>
       <p>Later, when the tokenizer reads new text, it applies the same merges in the same order. Try it below. Each click does one merge. The new token is shown in orange.</p>
 
+      <details class="lab">
+        <summary>Interactive lab — train a tiny BPE tokenizer</summary>
       <div class="demo" id="bpe-demo">
         <label for="bpe-corpus">Training text (you can change it)</label>
         <input type="text" id="bpe-corpus" value="low low low low low lower lower newest newest newest newest newest newest widest widest widest" />
@@ -115,15 +124,20 @@
         <div id="bpe-words"></div>
         <p class="stat">Learned merges, in order: <span id="bpe-merges">none yet</span></p>
       </div>
+      </details>
       <p>Notice: after a few merges, very common words like <code>low</code> and <code>newest</code> become single tokens, but rarer words stay in pieces. This is exactly how real tokenizers work, just with billions of words instead of a few.</p>
+      </section>
 
+      <section class="chapter" id="section-3">
       <h2>3. SentencePiece and byte-level BPE</h2>
       <p>Real tokenizers add two useful ideas on top of BPE:</p>
       <ul>
         <li><strong>SentencePiece</strong> (used by models like T5 and the first Llama models) works on raw text. It does not need the text to be split by spaces first, so it works for languages without spaces, like Chinese or Japanese. It shows a space as the symbol <code>▁</code>, so <code>"I love"</code> becomes <code>▁I</code> <code>▁love</code>.</li>
         <li><strong>Byte-level BPE</strong> (used by GPT models) starts from <em>bytes</em>, not characters. Any text in any language is just a list of bytes, so there is never an "unknown" token.</li>
       </ul>
+      </section>
 
+      <section class="chapter" id="section-4">
       <h2>4. Why Vietnamese uses more tokens</h2>
       <p>The same meaning often needs more tokens in Vietnamese than in English. There are three main reasons:</p>
       <ol>
@@ -133,6 +147,8 @@
       </ol>
       <p>Type some text below to see how many characters and UTF-8 bytes it has. Compare English and Vietnamese.</p>
 
+      <details class="lab">
+        <summary>Interactive lab — characters vs. UTF-8 bytes</summary>
       <div class="demo" id="bytes-demo">
         <label for="bytes-input">Your text</label>
         <input type="text" id="bytes-input" value="Tiếng Việt" />
@@ -144,7 +160,8 @@
         <div class="chips" id="bytes-chips"></div>
         <p class="stat" id="bytes-info" aria-live="polite"></p>
       </div>
-      <p class="note">💡 <strong>NFC vs NFD.</strong> A letter like <code>ệ</code> can be stored as one code point (NFC) or as <code>e</code> plus two combining marks (NFD). They look the same on screen, but a tokenizer sees different bytes and may give different tokens. Always normalize Vietnamese text (usually to NFC) before you send it to a model or build a search index.</p>
+      </details>
+      <p class="note"><strong>NFC vs NFD.</strong> A letter like <code>ệ</code> can be stored as one code point (NFC) or as <code>e</code> plus two combining marks (NFD). They look the same on screen, but a tokenizer sees different bytes and may give different tokens. Always normalize Vietnamese text (usually to NFC) before you send it to a model or build a search index.</p>
 
       <h3>Why this matters</h3>
       <ul>
@@ -153,7 +170,9 @@
         <li><strong>Speed:</strong> The model writes one token at a time, so more tokens means slower answers.</li>
       </ul>
       <p>Newer models with larger vocabularies (for example 150,000+ tokens) usually handle Vietnamese better. When you choose a model, it is worth testing its token count on your own Vietnamese data.</p>
+      </section>
 
+      <section class="chapter" id="section-5">
       <h2>Key takeaways</h2>
       <ul>
         <li>LLMs read <strong>tokens</strong>, small pieces of text that each map to a number.</li>
@@ -162,10 +181,14 @@
         <li>Vietnamese often needs more tokens: less training data, multi-byte diacritics, and space-separated syllables.</li>
         <li>More tokens means more cost, less room in the context window, and slower output. Normalize text to NFC.</li>
       </ul>
+      </section>
 
+      <section class="chapter" id="section-6">
       <h2>Quiz</h2>
       <div id="quiz"><noscript>Please turn on JavaScript to use the quiz.</noscript></div>
+      </section>
 
+      <section class="chapter" id="section-7">
       <h2>References</h2>
       <ul>
         <li>Sennrich, Haddow &amp; Birch (2016). <a href="https://arxiv.org/abs/1508.07909">Neural Machine Translation of Rare Words with Subword Units</a>. The paper that brought BPE to NLP.</li>
@@ -173,10 +196,11 @@
         <li>Petrov et al. (2023). <a href="https://arxiv.org/abs/2305.15425">Language Model Tokenizers Introduce Unfairness Between Languages</a>.</li>
         <li>OpenAI. <a href="https://github.com/openai/tiktoken">tiktoken</a>: a fast BPE tokenizer you can use to count tokens.</li>
       </ul>
+      </section>
 
       <nav class="lesson-nav" aria-label="Lessons">
         <span></span>
-        <a href="decoder-only-transformers.html">Lesson 1.2: Decoder-only Transformers →</a>
+        <a href="decoder-only-transformers.html">LLM Basics - 2: Decoder-only Transformers →</a>
       </nav>
     </article>
   </main>

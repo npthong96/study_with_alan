@@ -62,6 +62,7 @@ function initQuiz(container, questions) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     let correct = 0;
+    let answered = 0;
 
     items.forEach(({ q, fieldset, feedback }) => {
       const picked = fieldset.querySelector("input:checked");
@@ -74,13 +75,14 @@ function initQuiz(container, questions) {
         label.querySelector("input").disabled = true;
       });
 
-      const status = ok ? "✅ Correct." : picked ? "❌ Not quite." : "⚠️ No answer.";
+      if (picked) answered += 1;
+      const status = ok ? "Correct." : picked ? "Incorrect." : "Not answered.";
       feedback.textContent = `${status} ${q.explanation}`;
-      feedback.className = `quiz-feedback ${ok ? "ok" : "bad"}`;
+      feedback.className = `quiz-feedback ${ok ? "correct" : "incorrect"}`;
       feedback.hidden = false;
     });
 
-    score.textContent = `Your score: ${correct} / ${items.length}`;
+    score.textContent = `Score: ${correct} / ${items.length} (${answered} answered)`;
     submit.hidden = true;
     retry.hidden = false;
     retry.focus();

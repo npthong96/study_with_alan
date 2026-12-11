@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Study with Alan</title>
-  <meta name="theme-color" content="#00796b" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="description" content="Daily lessons and notes from a personal learning journal." />
   <link rel="stylesheet" href="assets/site.css" />
 </head>
@@ -12,14 +12,9 @@
   <header class="site-header">
     <div class="container">
       <div class="header-top">
-        <div>
-          <a href="index.html" class="logo">Study with <span>Alan</span></a>
-          <p class="tagline">Learn something new every day</p>
-        </div>
+        <a href="index.html" class="logo">Study with Alan</a>
         <div class="header-actions">
-          <input class="search" type="search" placeholder="Search lessons…" aria-label="Search lessons" />
-          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">🌓</button>
-          <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">☰</button>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
         </div>
       </div>
       <nav class="main-nav" id="main-nav" aria-label="Main">
@@ -34,13 +29,16 @@
     </div>
   </header>
 
-  <main class="container">
+  <main class="container home">
+    <section class="intro" aria-label="About this site">
+      <p>A quiet learning journal. One short lesson a day, written in simple English, each with a small quiz to check what you learned.</p>
+    </section>
     <div class="layout">
       <section aria-labelledby="latest-title">
         <h2 class="section-title" id="latest-title">Latest Lessons</h2>
         <article class="lead" id="lead"></article>
         <ul class="post-list" id="post-list"></ul>
-        <a class="more" href="#">See more →</a>
+        <p><a class="more" href="#">See all lessons →</a></p>
 
         <section class="highlights" aria-labelledby="hl-title">
           <h2 class="section-title" id="hl-title">Highlights</h2>
@@ -50,18 +48,18 @@
 
       <aside>
         <section class="widget" aria-labelledby="sug-title">
-          <h2 class="section-title" id="sug-title">Suggested for You</h2>
+          <h2 class="section-title" id="sug-title">Start Here</h2>
           <ol id="suggested"></ol>
         </section>
         <section class="widget" aria-labelledby="today-title">
           <h2 class="section-title" id="today-title">Today's Goal</h2>
-          <p class="excerpt">Read one lesson, take its quiz, and write one key takeaway.</p>
+          <p>Read one lesson, take its quiz, and write one key takeaway.</p>
         </section>
       </aside>
     </div>
 
     <section class="categories" aria-labelledby="cat-title">
-      <h2 class="section-title" id="cat-title">☰ Topics</h2>
+      <h2 class="section-title" id="cat-title">Topics</h2>
       <div class="cat-grid" id="categories"></div>
     </section>
   </main>
@@ -76,11 +74,20 @@
   </footer>
 
   <script>
-    // Dummy data — will be replaced by real lessons later.
-    const topics = ["JavaScript", "Python", "Algorithms", "Web Design", "Databases", "Networking",
-      "Math", "English", "AI Basics", "Git", "Linux", "Cloud", "Security", "Productivity"];
-    const posts = [
+    // Topics shown at the bottom of the page (only "LLM Basics" has lessons so far).
+    const topics = ["LLM Basics", "Using LLMs", "RAG", "Agents", "Projects"];
+    // All lessons, in order. Add new lessons at the end.
+    const lessons = [
       {
+        num: "1",
+        title: "Tokenization: How LLMs Read Text",
+        excerpt: "LLMs read tokens, not words. Learn how BPE and SentencePiece work, and why Vietnamese text uses more tokens.",
+        topic: "LLM Basics",
+        date: "2026-12-10",
+        url: "lessons/tokenization.html",
+      },
+      {
+        num: "2",
         title: "Decoder-only Transformers and Causal Attention",
         excerpt: "Why every token in an LLM can look back but never forward, and how this compares with ViT and DETR.",
         topic: "LLM Basics",
@@ -88,43 +95,136 @@
         url: "lessons/decoder-only-transformers.html",
       },
       {
-        title: "Tokenization: How LLMs Read Text",
-        excerpt: "LLMs read tokens, not words. Learn how BPE and SentencePiece work, and why Vietnamese text uses more tokens.",
+        num: "3",
+        title: "The Training Steps: Pretraining, SFT, RLHF and DPO",
+        excerpt: "How a model goes from predicting text to being a helpful assistant, step by step.",
         topic: "LLM Basics",
-        date: "2026-12-10",
-        url: "lessons/tokenization.html",
+        date: "2026-12-11",
+        url: "lessons/training-steps.html",
       },
-      ...Array.from({ length: 8 }, (_, i) => ({
-        title: `Sample lesson ${i + 3}: an example title for a daily lesson`,
-        excerpt: "This is a short dummy summary. It explains what you will learn in this lesson in one or two simple sentences.",
-        topic: topics[(i + 1) % topics.length],
-        date: `2026-12-${String(9 - i).padStart(2, "0")}`,
-        url: "#",
-      })),
+      {
+        num: "4",
+        title: "Context Window, KV Cache and the Cost of Long Context",
+        excerpt: "What 128K context means, how the KV cache speeds up generation, and how much GPU memory it needs.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/context-window-kv-cache.html",
+      },
+      {
+        num: "5",
+        title: "Reasoning Models: LLMs That Think Before They Answer",
+        excerpt: "Reasoning models write thinking tokens before they answer. Learn how they are trained and when the extra cost is worth it.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/reasoning-models.html",
+      },
+      {
+        num: "6",
+        title: "From Logits to Sampling: Greedy, Temperature, Top-k, Top-p",
+        excerpt: "How the model picks the next token, and how a few settings make it careful or creative.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/sampling.html",
+      },
+      {
+        num: "7",
+        title: "Stop Sequences, Max Tokens and Streaming Output",
+        excerpt: "How generation ends, how to spot a cut-off answer, and how streaming shows words sooner.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/stopping-and-streaming.html",
+      },
+      {
+        num: "8",
+        title: "Why LLMs Hallucinate (Make Things Up)",
+        excerpt: "Why models give confident false answers, and practical ways to reduce them.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/hallucination.html",
+      },
+      {
+        num: "9",
+        title: "Determinism: Getting the Same Result Again",
+        excerpt: "Why the same prompt gives different answers, even at temperature 0, and how to make results repeatable.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/determinism.html",
+      },
+      {
+        num: "10",
+        title: "Reading Log-probabilities to Measure Confidence",
+        excerpt: "Use token probabilities like detector confidence scores, and learn where they mislead.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/logprobs.html",
+      },
+      {
+        num: "11",
+        title: "Closed Models via API vs. Open Models",
+        excerpt: "GPT, Claude and Gemini vs. Qwen, Llama and Gemma: trade-offs, licenses and how to read model names.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/closed-vs-open-models.html",
+      },
+      {
+        num: "12",
+        title: "Running Models on Your Own Machine with Ollama and llama.cpp",
+        excerpt: "Run open models locally, understand quantization, and estimate memory and speed.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/run-locally.html",
+      },
+      {
+        num: "13",
+        title: "An Introduction to vLLM and Serving Ideas",
+        excerpt: "Continuous batching, PagedAttention and other ideas that let one GPU serve many users.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/vllm-serving.html",
+      },
+      {
+        num: "14",
+        title: "Measuring Cost per Token, Latency and Throughput",
+        excerpt: "Formulas for cost, the meaning of TTFT and TPOT, and why you should report p95.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/cost-latency-throughput.html",
+      },
+      {
+        num: "15",
+        title: "How to Choose a Model for Your Task, Budget and Data Rules",
+        excerpt: "A repeatable process: success criteria, constraints, a small test set and a weighted table.",
+        topic: "LLM Basics",
+        date: "2026-12-11",
+        url: "lessons/choosing-a-model.html",
+      },
     ];
+    const posts = lessons.slice().reverse(); // newest first
 
-    const thumb = (label) => `<div class="thumb" aria-hidden="true">${label}</div>`;
-    const meta = (p) => `<span class="tag">${p.topic}</span> <span class="meta">· ${p.date}</span>`;
+    const tag = (p) => `<span class="tag">${p.topic}</span>`;
+    // Page number inside its topic, shown before the title, e.g. "LLM Basics - 4".
+    const num = (p) => (p.num ? `<span class="title-num">${p.topic} - ${p.num}</span> ` : "");
+    const meta = (p) => `${tag(p)} <span class="meta">· ${p.date}</span>`;
 
     const [lead, ...rest] = posts;
     document.getElementById("lead").innerHTML = `
-      <a href="${lead.url}" tabindex="-1">${thumb("Featured")}</a>
-      <div>${meta(lead)}<h2><a href="${lead.url}">${lead.title}</a></h2><p class="excerpt">${lead.excerpt}</p></div>`;
+      ${meta(lead)}<h2><a href="${lead.url}">${num(lead)}${lead.title}</a></h2><p class="excerpt">${lead.excerpt}</p>`;
 
-    document.getElementById("post-list").innerHTML = rest.map((p) => `
+    document.getElementById("post-list").innerHTML = rest.slice(0, 9).map((p) => `
       <li class="post-item">
-        <a href="${p.url}" tabindex="-1">${thumb("Lesson")}</a>
-        <div>${meta(p)}<h3><a href="${p.url}">${p.title}</a></h3><p class="excerpt">${p.excerpt}</p></div>
+        ${meta(p)}<h3><a href="${p.url}">${num(p)}${p.title}</a></h3><p class="excerpt">${p.excerpt}</p>
       </li>`).join("");
 
-    document.getElementById("highlights").innerHTML = posts.slice(0, 6).map((p, i) => `
-      <article class="card"><a href="#">${thumb("Highlight")}</a><h3><a href="#">Highlight ${i + 1}: ${p.topic} in simple words</a></h3></article>`).join("");
+    const highlightNums = ["1", "4", "6", "8", "12", "15"];
+    document.getElementById("highlights").innerHTML = lessons.filter((p) => highlightNums.includes(p.num)).map((p) => `
+      <article class="card">${tag(p)}<h3><a href="${p.url}">${num(p)}${p.title}</a></h3></article>`).join("");
 
-    document.getElementById("suggested").innerHTML = posts.slice(0, 8)
-      .map((p, i) => `<li><a href="#">Suggested lesson ${i + 1} about ${p.topic}</a></li>`).join("");
+    // "Start here": the first lessons, in learning order.
+    document.getElementById("suggested").innerHTML = lessons.slice(0, 8)
+      .map((p) => `<li><a href="${p.url}">${p.title}</a></li>`).join("");
 
     document.getElementById("categories").innerHTML = topics
-      .map((t) => `<a href="#"><span class="dot" aria-hidden="true"></span>${t}</a>`).join("");
+      .map((t) => `<a href="#">${t}</a>`).join("");
 
   </script>
   <script src="assets/site.js"></script>
