@@ -1,0 +1,25 @@
+---
+// Reusable quiz. A lesson passes only its question data; all logic lives in src/lib/quiz.js.
+interface Question {
+  question: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+}
+interface Props {
+  questions: Question[];
+  id?: string;
+}
+const { questions, id = "quiz" } = Astro.props;
+---
+<div id={id} data-quiz={JSON.stringify(questions)}>
+  <noscript>Please turn on JavaScript to use the quiz.</noscript>
+</div>
+
+<script>
+  import { initQuiz } from "../lib/quiz.js";
+
+  document.querySelectorAll<HTMLElement>("[data-quiz]").forEach((el) => {
+    initQuiz(el, JSON.parse(el.dataset.quiz ?? "[]"));
+  });
+</script>

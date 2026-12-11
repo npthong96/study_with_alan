@@ -1,19 +1,10 @@
-// Shared quiz logic. Every lesson passes only its question data.
-// This is a classic script (not an ES module), so it also works when a page
-// is opened straight from disk (file://).
+// Shared quiz logic. Every lesson supplies only its question data
+// (in its Markdown front matter); the Quiz.astro component calls initQuiz.
 //
-// Usage:
-//   <script src="../src/lib/quiz.js"></script>
-//   <script>
-//     initQuiz(document.getElementById("quiz"), [
-//       { question: "…", options: ["A", "B", "C"], answer: 1, explanation: "…" },
-//     ]);
-//   </script>
-//
-// `answer` is the index of the correct option.
+// Each question: { question, options: [..], answer: <index of correct option>, explanation }
+// Supports answer selection, scoring, feedback and retry.
 
-(function () {
-function initQuiz(container, questions) {
+export function initQuiz(container, questions) {
   const id = container.id || "quiz";
   container.classList.add("quiz");
 
@@ -114,5 +105,3 @@ function button(text, type) {
   return el;
 }
 
-window.initQuiz = initQuiz;
-})();

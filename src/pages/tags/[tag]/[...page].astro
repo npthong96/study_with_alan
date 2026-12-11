@@ -1,0 +1,30 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import LessonCard from "../../../components/LessonCard.astro";
+import Pagination from "../../../components/Pagination.astro";
+import { getTags, PAGE_SIZE, tagUrl, url, type Lesson } from "../../../lib/site";
+
+// /tags/<tag>/, /tags/<tag>/2/ ... for every tag used by any lesson
+export const getStaticPaths = (async ({ paginate }) => {
+  const tags = await getTags();
+  return tags.flatMap((tag) =>
+    paginate(tag.lessons, { params: { tag: tag.slug }, props: { name: tag.name }, pageSize: PAGE_SIZE }),
+  );
+}) satisfies GetStaticPaths;
+
+const { page, name } = Astro.props as { page: Page<Lesson>; name: string };
+---
+<BaseLayout title={`#${name}`} description={`Lessons tagged ${name}.`}>
+  <div class="home">
+    <header class="page-head">
+      <p class="tag"><a href={url("/tags/")}>All topics</a></p>
+      <h1>#{name}</h1>
+      <p>{page.total} lesson{page.total === 1 ? "" : "s"}, newest first. Page {page.currentPage} of {page.lastPage}.</p>
+    </header>
+    <div class="post-list">
+      {page.data.map((lesson) => <LessonCard lesson={lesson} />)}
+    </div>
+    <Pagination page={page} baseHref={tagUrl(name)} />
+  </div>
+</BaseLayout>

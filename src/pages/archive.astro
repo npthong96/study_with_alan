@@ -1,0 +1,35 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDate, getLessons, lessonLabel, lessonUrl } from "../lib/site";
+
+const lessons = await getLessons();
+// Group by month, newest first: "2026-12" -> lessons
+const groups = new Map<string, typeof lessons>();
+for (const l of lessons) {
+  const key = formatDate(l.data.date).slice(0, 7);
+  groups.set(key, [...(groups.get(key) ?? []), l]);
+}
+const monthName = (key: string) =>
+  new Date(`${key}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+---
+<BaseLayout title="Archive">
+  <div class="home">
+    <header class="page-head">
+      <h1>Archive</h1>
+      <p>Every lesson, by date.</p>
+    </header>
+    {[...groups].map(([key, list]) => (
+      <section>
+        <h2 class="section-title">{monthName(key)}</h2>
+        <ul class="archive-list">
+          {list.map((l) => (
+            <li>
+              <time datetime={formatDate(l.data.date)}>{formatDate(l.data.date)}</time>
+              <a href={lessonUrl(l)}><span class="title-num">{lessonLabel(l)}</span> {l.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

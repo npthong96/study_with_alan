@@ -1,0 +1,21 @@
+---
+// Page links for paginated lists (Astro's paginate()).
+import type { Page } from "astro";
+
+interface Props {
+  page: Page;
+  baseHref: string; // URL of page 1, ending with "/"
+}
+const { page, baseHref } = Astro.props;
+const hrefFor = (n: number) => (n === 1 ? baseHref : `${baseHref}${n}/`);
+const numbers = Array.from({ length: page.lastPage }, (_, i) => i + 1);
+---
+{page.lastPage > 1 && (
+  <nav class="pagination" aria-label="Pages">
+    {page.url.prev ? <a href={page.url.prev}>← Newer</a> : <span class="disabled">← Newer</span>}
+    {numbers.map((n) =>
+      n === page.currentPage ? <span aria-current="page">{n}</span> : <a href={hrefFor(n)}>{n}</a>,
+    )}
+    {page.url.next ? <a href={page.url.next}>Older →</a> : <span class="disabled">Older →</span>}
+  </nav>
+)}

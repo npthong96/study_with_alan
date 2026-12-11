@@ -1,0 +1,70 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Quiz from "../../components/Quiz.astro";
+import {
+  buildToc, formatDate, getLessons, getTopicLessons, lessonLabel, lessonUrl, tagUrl, type Lesson,
+} from "../../lib/site";
+
+export async function getStaticPaths() {
+  const lessons = await getLessons();
+  return lessons.map((lesson) => ({ params: { slug: lesson.id }, props: { lesson } }));
+}
+
+const { lesson } = Astro.props as { lesson: Lesson };
+const { data } = lesson;
+const { Content, headings } = await render(lesson);
+const toc = buildToc(lesson.body ?? "", headings);
+
+// Previous / next lesson inside the same topic
+const topicLessons = await getTopicLessons(data.topic);
+const index = topicLessons.findIndex((l) => l.id === lesson.id);
+const prev = topicLessons[index - 1];
+const next = topicLessons[index + 1];
+const label = lessonLabel(lesson);
+---
+<BaseLayout title={`${label} · ${data.title}`} description={data.description}>
+  <article class="lesson">
+    <span class="tag">{data.topic}</span>
+    <span class="meta">· <time datetime={formatDate(data.date)}>{formatDate(data.date)}</time> · {data.readingTime} min read</span>
+    <h1><span class="title-num">{label}</span> {data.title}</h1>
+    <p class="excerpt" set:html={data.intro} />
+
+    {data.objectives.length > 0 && (
+      <section class="objectives" aria-labelledby="obj-title">
+        <h2 id="obj-title">Learning objectives</h2>
+        <ul>{data.objectives.map((o) => <li set:html={o} />)}</ul>
+      </section>
+    )}
+
+    {toc.length > 0 && (
+      <nav class="toc" aria-label="On this page">
+        <strong>In this lesson</strong>
+        <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
+      </nav>
+    )}
+
+    <div class="lesson-body">
+      <Content />
+    </div>
+
+    <section class="chapter" id="quiz-section">
+      <h2>Quiz</h2>
+      <Quiz questions={data.quiz} />
+    </section>
+
+    {data.references.length > 0 && (
+      <section class="chapter" id="references">
+        <h2>References</h2>
+        <ul>{data.references.map((r) => <li set:html={r} />)}</ul>
+      </section>
+    )}
+
+    <p class="tags">Tags: {data.tags.map((t) => <a href={tagUrl(t)}>#{t}</a>)}</p>
+
+    <nav class="lesson-nav" aria-label="Lessons">
+      {prev ? <a href={lessonUrl(prev)}>← {lessonLabel(prev)}: {prev.data.title}</a> : <span />}
+      {next ? <a href={lessonUrl(next)}>{lessonLabel(next)}: {next.data.title} →</a> : <span />}
+    </nav>
+  </article>
+</BaseLayout>

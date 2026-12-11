@@ -1,0 +1,26 @@
+---
+import { formatDate, lessonLabel, lessonUrl, tagUrl, type Lesson } from "../lib/site";
+
+interface Props {
+  lesson: Lesson;
+  variant?: "lead" | "item" | "card";
+}
+const { lesson, variant = "item" } = Astro.props;
+const { data } = lesson;
+const Heading = variant === "lead" ? "h2" : "h3";
+---
+{variant === "card" ? (
+  <article class="card">
+    <span class="tag">{data.topic}</span>
+    <h3><a href={lessonUrl(lesson)}><span class="title-num">{lessonLabel(lesson)}</span> {data.title}</a></h3>
+  </article>
+) : (
+  <article class={variant === "lead" ? "lead" : "post-item"}>
+    <span class="tag">{data.topic}</span>{" "}<span class="meta">· <time datetime={formatDate(data.date)}>{formatDate(data.date)}</time></span>
+    <Heading><a href={lessonUrl(lesson)}><span class="title-num">{lessonLabel(lesson)}</span> {data.title}</a></Heading>
+    <p class="excerpt">{data.description}</p>
+    {data.tags.length > 1 && (
+      <p class="tags">{data.tags.map((t) => <a href={tagUrl(t)}>#{t}</a>)}</p>
+    )}
+  </article>
+)}

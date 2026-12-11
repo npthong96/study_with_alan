@@ -1,0 +1,12 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { url } from "../lib/site";
+---
+<BaseLayout title="About">
+  <article class="lesson">
+    <h1>About</h1>
+    <p class="excerpt">Study with Alan is a personal learning journal and digital garden. Each lesson is short, written in simple English, and ends with a quiz.</p>
+    <p>The first course covers large language models for people who already know deep learning and computer vision: how LLMs are built, how they generate text, how to run them, and later RAG and agents.</p>
+    <p>Start with the <a href={url("/lessons/")}>daily lessons</a> or browse by <a href={url("/tags/")}>topic</a>.</p>
+  </article>
+</BaseLayout>

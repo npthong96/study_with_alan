@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { url } from "../lib/site";
+---
+<BaseLayout title="Page not found">
+  <article class="lesson">
+    <h1>Page not found</h1>
+    <p class="excerpt">This page does not exist. Try the <a href={url("/lessons/")}>lesson list</a> or the <a href={url("/")}>home page</a>.</p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,5 @@
+
+# Astro
+node_modules/
+dist/
+.astro/

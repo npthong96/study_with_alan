@@ -257,3 +257,40 @@ button.chip.lp { cursor: pointer; background: color-mix(in srgb, var(--accent) c
 /* Highlight the best row in a decision table */
 tr.best td { background: var(--accent-soft); }
 @media (max-width: 600px) { .bar-row { grid-template-columns: 56px 1fr 90px; } }
+
+/* ---------- Astro additions ---------- */
+/* Markdown lessons: an h2 starts a new chapter (same look as <section class="chapter">) */
+.lesson-body > h2 { border-top: 1px solid var(--border); margin-top: 46px; padding-top: 35px; }
+
+/* Pagination */
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 40px 0 0; font: 14px/1.6 var(--sans); }
+.pagination a, .pagination span { padding: 4px 10px; border: 1px solid var(--border); border-radius: 2px; text-decoration: none; }
+.pagination [aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+.pagination .disabled { color: var(--muted); }
+.page-head { margin-bottom: 32px; }
+.page-head h1 { margin-bottom: 8px; }
+.page-head p { color: var(--muted); }
+
+/* Tags */
+.tags { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 13px/1.6 var(--sans); margin: 4px 0 0; }
+.tag-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; font: 15px/1.6 var(--sans); }
+.tag-list li { margin: 0; }
+.tag-list .count { color: var(--muted); }
+
+/* Archive */
+.archive-list { list-style: none; padding: 0; }
+.archive-list li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; border-bottom: 1px solid var(--border); padding: 10px 0; margin: 0; font-size: 17px; }
+.archive-list time { font: 14px/1.9 var(--sans); color: var(--muted); }
+
+/* Text for screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

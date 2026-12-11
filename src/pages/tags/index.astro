@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getTags, tagUrl } from "../../lib/site";
+
+const tags = await getTags();
+---
+<BaseLayout title="Topics">
+  <div class="home">
+    <header class="page-head">
+      <h1>Topics</h1>
+      <p>Find lessons by tag.</p>
+    </header>
+    <ul class="tag-list">
+      {tags.map((t) => (
+        <li><a href={tagUrl(t.name)}>#{t.name}</a> <span class="count">({t.lessons.length})</span></li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>

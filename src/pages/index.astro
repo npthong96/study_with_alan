@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LessonCard from "../components/LessonCard.astro";
+import { getLessons, getTags, getTopicLessons, lessonUrl, tagUrl, url } from "../lib/site";
+
+const lessons = await getLessons(); // newest first
+const [lead, ...rest] = lessons;
+const latest = rest.slice(0, 9);
+const startHere = (await getTopicLessons("LLM Basics")).slice(0, 8);
+// Hand-picked highlights (lesson ids = file names in src/content/lessons/)
+const highlightIds = ["tokenization", "context-window-kv-cache", "sampling", "hallucination", "run-locally", "choosing-a-model"];
+const highlights = highlightIds.map((id) => lessons.find((l) => l.id === id)).filter((l) => l !== undefined);
+const tags = await getTags();
+---
+<BaseLayout>
+  <div class="home">
+    <h1 class="sr-only">Study with Alan</h1>
+    <section class="intro" aria-label="About this site">
+      <p>A quiet learning journal. One short lesson a day, written in simple English, each with a small quiz to check what you learned.</p>
+    </section>
+
+    <div class="layout">
+      <section aria-labelledby="latest-title">
+        <h2 class="section-title" id="latest-title">Latest Lessons</h2>
+        {lead && <LessonCard lesson={lead} variant="lead" />}
+        <div class="post-list">
+          {latest.map((lesson) => <LessonCard lesson={lesson} />)}
+        </div>
+        <p><a class="more" href={url("/lessons/")}>See all {lessons.length} lessons →</a></p>
+
+        {highlights.length > 0 && (
+          <section class="highlights" aria-labelledby="hl-title">
+            <h2 class="section-title" id="hl-title">Highlights</h2>
+            <div class="grid-3">
+              {highlights.map((lesson) => <LessonCard lesson={lesson} variant="card" />)}
+            </div>
+          </section>
+        )}
+      </section>
+
+      <aside>
+        <section class="widget" aria-labelledby="start-title">
+          <h2 class="section-title" id="start-title">Start Here</h2>
+          <ol>{startHere.map((l) => <li><a href={lessonUrl(l)}>{l.data.title}</a></li>)}</ol>
+        </section>
+        <section class="widget" aria-labelledby="today-title">
+          <h2 class="section-title" id="today-title">Today's Goal</h2>
+          <p>Read one lesson, take its quiz, and write one key takeaway.</p>
+        </section>
+      </aside>
+    </div>
+
+    <section class="categories" aria-labelledby="cat-title">
+      <h2 class="section-title" id="cat-title">Topics</h2>
+      <div class="cat-grid">
+        {tags.map((t) => <a href={tagUrl(t.name)}>#{t.name} ({t.lessons.length})</a>)}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

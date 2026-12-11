@@ -1,0 +1,35 @@
+---
+import { url } from "../lib/site";
+
+const path = Astro.url.pathname.replace(/\/$/, "");
+const links = [
+  { href: url("/"), label: "Home" },
+  { href: url("/lessons/"), label: "Daily Lessons" },
+  { href: url("/tags/"), label: "Topics" },
+  { href: url("/archive/"), label: "Archive" },
+  { href: url("/about/"), label: "About" },
+];
+const home = url("/").replace(/\/$/, "");
+// The current section: exact match for Home, prefix match for the others.
+const isCurrent = (href: string) => {
+  const h = href.replace(/\/$/, "");
+  return h === home ? path === home : path === h || path.startsWith(`${h}/`);
+};
+---
+<header class="site-header">
+  <div class="container">
+    <div class="header-top">
+      <a href={url("/")} class="logo">Study with Alan</a>
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+      </div>
+    </div>
+    <nav class="main-nav" aria-label="Main">
+      <ul>
+        {links.map((l) => (
+          <li><a href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
