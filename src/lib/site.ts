@@ -29,8 +29,8 @@ export const formatDate = (date: Date) => date.toISOString().slice(0, 10);
 export const lessonLabel = (lesson: Lesson) =>
   lesson.data.label ?? `${lesson.data.topic} - ${lesson.data.num}`;
 
-// Learning order for pages with the same num: lesson, then its practice, then the part's project.
-const KIND_ORDER = { lesson: 0, practice: 1, project: 2 } as const;
+// Learning order for pages with the same num: guide, lesson, then its practice, then the part's project.
+const KIND_ORDER = { guide: 0, lesson: 1, practice: 2, project: 3 } as const;
 const learningOrder = (a: Lesson, b: Lesson) =>
   a.data.num - b.data.num || KIND_ORDER[a.data.kind] - KIND_ORDER[b.data.kind];
 
@@ -50,10 +50,10 @@ export async function getTopicLessons(topic: string): Promise<Lesson[]> {
   return all.sort(learningOrder);
 }
 
-/** All pages of one kind (e.g. practices), grouped by topic, each group in learning order. */
-export async function getKindByTopic(kind: Kind): Promise<{ topic: string; lessons: Lesson[] }[]> {
+/** All pages of some kinds (e.g. guides and practices), grouped by topic, each group in learning order. */
+export async function getKindByTopic(kinds: Kind[]): Promise<{ topic: string; lessons: Lesson[] }[]> {
   const map = new Map<string, Lesson[]>();
-  for (const l of (await getCollection("lessons", (l) => l.data.kind === kind)).sort(learningOrder)) {
+  for (const l of (await getCollection("lessons", (l) => kinds.includes(l.data.kind))).sort(learningOrder)) {
     map.set(l.data.topic, [...(map.get(l.data.topic) ?? []), l]);
   }
   return [...map].map(([topic, lessons]) => ({ topic, lessons }));

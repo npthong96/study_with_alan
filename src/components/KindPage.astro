@@ -1,16 +1,16 @@
 ---
-// One listing page for a kind of page (practices or big exercises), grouped by topic.
+// One listing page for some kinds of page (setup guides and practices, or big exercises), grouped by topic.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import LessonCard from "./LessonCard.astro";
 import { getKindByTopic, type Kind } from "../lib/site";
 
 interface Props {
-  kind: Kind;
+  kinds: Kind[];
   title: string;
   intro: string;
 }
-const { kind, title, intro } = Astro.props;
-const groups = await getKindByTopic(kind);
+const { kinds, title, intro } = Astro.props;
+const groups = await getKindByTopic(kinds);
 ---
 <BaseLayout title={title} description={intro}>
   <div class="home">

@@ -22,7 +22,8 @@ const lessons = defineCollection({
       // lesson = normal page with a quiz; practice = small exercise after a lesson group;
       // project = big exercise after a part. Practice/project pages use the same num as the
       // last lesson before them and come right after it.
-      kind: z.enum(["lesson", "practice", "project"]).default("lesson"),
+      // guide = setup page (e.g. API keys, Ollama), listed with the practices.
+      kind: z.enum(["lesson", "practice", "project", "guide"]).default("lesson"),
       label: z.string().optional(), // shown instead of "Topic - num", e.g. "Practice - Lesson 3"
       tags: z.array(z.string()).min(1), // used for /tags/ pages; add more any time
       readingTime: z.number().int().positive().default(15),
