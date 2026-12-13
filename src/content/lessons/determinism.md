@@ -54,11 +54,6 @@ quiz:
       - "Skip tests for LLM features"
     answer: 1
     explanation: "Exact strings break easily. Property checks and caching make tests stable."
-references:
-  - "He and Thinking Machines Lab (2025). <a href=\"https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/\">Defeating Nondeterminism in LLM Inference</a>. Explains batch effects in detail."
-  - "Goldberg (1991). <a href=\"https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html\">What Every Computer Scientist Should Know About Floating-Point Arithmetic</a>."
-  - "PyTorch. <a href=\"https://pytorch.org/docs/stable/notes/randomness.html\">Reproducibility</a>."
-  - "OpenAI Cookbook. <a href=\"https://cookbook.openai.com/examples/reproducible_outputs_with_the_seed_parameter\">How to make your completions outputs consistent with the seed parameter</a>."
 ---
 
 <section class="chapter" id="section-1">
@@ -73,30 +68,8 @@ references:
 <section class="chapter" id="section-2">
 <h2>2. Source 2: floating-point math on GPUs</h2>
 <p>Even with temperature 0, results can change. The reason is surprising: in floating-point math, <strong>the order of additions changes the result</strong>. <code>(a + b) + c</code> is not always exactly equal to <code>a + (b + c)</code>, because every step rounds to the nearest number the format can store.</p>
-<p>A GPU adds thousands of numbers in parallel, and the order can depend on how the work is split. Try it: the lab below adds the same numbers in 32-bit floats, in different orders.</p>
-<details class="lab">
-  <summary>Interactive lab — the same numbers, different sums</summary>
-<div class="demo" id="fp-demo">
-  <p>We add <strong>10,000</strong> numbers of very different sizes (fixed list) using 32-bit floats, like a GPU does.</p>
-  <div class="demo-row">
-    <button class="btn" type="button" id="fp-run">Shuffle the order and add again</button>
-    <button class="btn secondary" type="button" id="fp-reset">Reset</button>
-  </div>
-  <pre class="output" id="fp-out" aria-live="polite"></pre>
-</div>
-</details>
+<p>A GPU adds thousands of numbers in parallel, and the order can depend on how the work is split. Adding the same 32-bit numbers in a different order can give a slightly different sum, and one tiny difference can change which token wins.</p>
 <p>These tiny differences usually do not matter. But if two tokens have almost the same logit, a tiny change can switch which one is on top, and with greedy decoding the whole answer then goes a different way:</p>
-<details class="lab">
-  <summary>Interactive lab — a near-tie flips the greedy choice</summary>
-<div class="demo" id="tie-demo">
-  <div class="calc-grid">
-    <label>Logit gap between the top 2 tokens: <output id="tie-gap-out"></output><input type="range" id="tie-gap" min="0" max="0.01" step="0.0005" value="0.002" /></label>
-    <label>Size of numeric noise: <output id="tie-noise-out"></output><input type="range" id="tie-noise" min="0" max="0.01" step="0.0005" value="0.006" /></label>
-  </div>
-  <div class="demo-row"><button class="btn" type="button" id="tie-run">Run greedy decoding 100 times</button></div>
-  <p class="result" id="tie-out" aria-live="polite"></p>
-</div>
-</details>
 </section>
 <section class="chapter" id="section-3">
 <h2>3. Source 3: batching and serving</h2>
@@ -130,61 +103,3 @@ references:
   <li>Test properties rather than exact strings, and evaluate with repeated runs.</li>
 </ul>
 </section>
-<script>
-// Small seeded random generator so the demo list is the same for everyone.
-function mulberry32(seed) {
-  return function () {
-    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-// ---- Demo 1: float32 sums in different orders ----
-const rand = mulberry32(42);
-const values = Array.from({ length: 10000 }, () => (rand() - 0.5) * 10 ** Math.floor(rand() * 8 - 3));
-const sum32 = (list) => list.reduce((acc, v) => Math.fround(acc + Math.fround(v)), 0);
-const original = sum32(values);
-const exact = values.reduce((a, v) => a + Math.fround(v), 0); // 64-bit reference
-const seen = new Set([original]);
-let runs = 0;
-function report(latest) {
-  document.getElementById("fp-out").textContent =
-    `Original order (float32): ${original}\n` +
-    (latest === undefined ? "" : `This order    (float32): ${latest}\n`) +
-    `More exact (float64)    : ${exact}\n\n` +
-    `Orders tried: ${runs}   Different float32 results so far: ${seen.size}`;
-}
-document.getElementById("fp-run").addEventListener("click", () => {
-  const shuffled = values.slice();
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  const s = sum32(shuffled);
-  seen.add(s); runs++;
-  report(s);
-});
-document.getElementById("fp-reset").addEventListener("click", () => { seen.clear(); seen.add(original); runs = 0; report(); });
-report();
-// ---- Demo 2: near-tie flips ----
-const gapIn = document.getElementById("tie-gap"), noiseIn = document.getElementById("tie-noise");
-function labels() {
-  document.getElementById("tie-gap-out").textContent = Number(gapIn.value).toFixed(4);
-  document.getElementById("tie-noise-out").textContent = Number(noiseIn.value).toFixed(4);
-}
-document.getElementById("tie-run").addEventListener("click", () => {
-  const gap = Number(gapIn.value), noise = Number(noiseIn.value);
-  let flips = 0;
-  for (let i = 0; i < 100; i++) {
-    const a = 5 + gap + (Math.random() - 0.5) * noise; // "Paris"
-    const b = 5 + (Math.random() - 0.5) * noise;       // "Lyon"
-    if (b > a) flips++;
-  }
-  document.getElementById("tie-out").textContent =
-    `Token A was chosen ${100 - flips} times, token B ${flips} times.` +
-    (flips ? " Same prompt, temperature 0, different answers." : " Stable: the gap is bigger than the noise.");
-});
-[gapIn, noiseIn].forEach((el) => el.addEventListener("input", labels));
-labels();
-</script>

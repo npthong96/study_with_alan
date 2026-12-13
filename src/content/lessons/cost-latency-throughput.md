@@ -54,11 +54,6 @@ quiz:
       - "The model becomes more accurate"
     answer: 0
     explanation: "Bigger batches use the GPU better (more total tokens/s) but each step takes a bit longer for each user."
-references:
-  - "NVIDIA Technical Blog. <a href=\"https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/\">LLM Inference Benchmarking: Fundamental Concepts</a>."
-  - "vLLM. <a href=\"https://docs.vllm.ai\">Documentation</a>, including the benchmarking tools."
-  - "OpenAI. <a href=\"https://platform.openai.com/docs/guides/batch\">Batch API guide</a>."
-  - "Dean &amp; Barroso (2013). <a href=\"https://doi.org/10.1145/2408776.2408794\">The Tail at Scale</a>. Why tail latency matters."
 ---
 
       <section class="chapter" id="section-1">
@@ -76,24 +71,6 @@ references:
       <p>With your own GPU, you pay per hour, whether the GPU is busy or not:</p>
       <p class="note" style="text-align:center"><code>cost per 1M tokens = GPU price per hour ÷ (tokens per second × 3600) × 1,000,000</code></p>
       <p>The key number is the <strong>throughput you really reach</strong>, which depends on batching (LLM Basics - 13) and on how busy the server is. A GPU that is busy 20% of the day makes every token 5× more expensive than a GPU that is always busy. Self-hosting usually wins only at high, steady volume, or when data rules require it.</p>
-      <details class="lab">
-        <summary>Interactive lab — monthly cost: API vs. own GPU</summary>
-      <div class="demo" id="cost-demo">
-        <div class="calc-grid">
-          <label>Requests per day <input type="number" id="c-req" min="0" value="5000" /></label>
-          <label>Input tokens per request <input type="number" id="c-in" min="0" value="1500" /></label>
-          <label>Output tokens per request <input type="number" id="c-out" min="0" value="300" /></label>
-          <label>Cached share of input: <output id="c-cache-out"></output><input type="range" id="c-cache" min="0" max="0.9" step="0.1" value="0.5" /></label>
-          <label>API input price ($ / 1M) <input type="number" id="c-pin" min="0" step="0.05" value="0.4" /></label>
-          <label>API output price ($ / 1M) <input type="number" id="c-pout" min="0" step="0.1" value="1.6" /></label>
-          <label>Cached input discount: <output id="c-disc-out"></output><input type="range" id="c-disc" min="0" max="0.9" step="0.05" value="0.75" /></label>
-          <label>GPU price ($ / hour) <input type="number" id="c-gpu" min="0" step="0.1" value="1.5" /></label>
-        </div>
-        <p class="result" id="c-result" aria-live="polite"></p>
-        <p class="stat" id="c-detail"></p>
-        <p class="stat">All prices are example values. Check current prices before you decide.</p>
-      </div>
-      </details>
       </section>
       <section class="chapter" id="section-3">
       <h2>3. Latency words</h2>
@@ -112,23 +89,11 @@ references:
       <h2>4. Use percentiles, not the average</h2>
       <p>Latency has a long tail: most requests are fast, a few are very slow (long prompts, busy moments, retries). The average hides this. Report <strong>p50</strong> (the median, a typical request), <strong>p95</strong> and <strong>p99</strong> (the slow ones that make users complain).</p>
       <p>CV comparison: this is the same as measuring a detector in production. "30 FPS on average" is not enough if 5% of frames take 200 ms.</p>
-      <details class="lab">
-        <summary>Interactive lab — average vs. percentiles</summary>
-      <div class="demo" id="pct-demo">
-        <div class="calc-grid">
-          <label>Typical latency (s): <output id="p-med-out"></output><input type="range" id="p-med" min="0.5" max="5" step="0.1" value="1.5" /></label>
-          <label>Tail heaviness: <output id="p-tail-out"></output><input type="range" id="p-tail" min="0.1" max="1.2" step="0.05" value="0.5" /></label>
-        </div>
-        <div class="demo-row"><button class="btn" type="button" id="p-run">Simulate 1,000 requests</button></div>
-        <p class="result" id="p-result" aria-live="polite"></p>
-        <div class="bars" id="p-bars"></div>
-      </div>
-      </details>
       </section>
       <section class="chapter" id="section-5">
       <h2>5. Measure it yourself</h2>
       <p>This script streams one answer and measures TTFT, total time and decode speed. Run it many times (and with several users at once) to get percentiles. It works with any OpenAI-compatible server: an API, Ollama, llama.cpp or vLLM.</p>
-<pre class="output"><code>import time
+<pre class="output" data-lang="python"><code>import time
 from openai import OpenAI
 <span></span>
 client = OpenAI(base_url="http://localhost:8000/v1", api_key="none")
@@ -159,55 +124,3 @@ print(f"TTFT {first - start:.2f}s | total {end - start:.2f}s | "
         <li>Report <strong>p50 / p95 / p99</strong>, not the average, and test at several concurrency levels.</li>
       </ul>
       </section>
-<script>
-// ---- Demo 1: cost ----
-const cIds = ["req", "in", "out", "cache", "pin", "pout", "disc", "gpu"];
-const c = Object.fromEntries(cIds.map((id) => [id, document.getElementById(`c-${id}`)]));
-const money = (x) => `$${x.toLocaleString("en-US", { maximumFractionDigits: x < 10 ? 2 : 0 })}`;
-function renderCost() {
-  const v = Object.fromEntries(cIds.map((id) => [id, Math.max(0, Number(c[id].value) || 0)]));
-  document.getElementById("c-cache-out").textContent = `${Math.round(v.cache * 100)}%`;
-  document.getElementById("c-disc-out").textContent = `${Math.round(v.disc * 100)}% off`;
-  const inputCost = v.in * ((1 - v.cache) * v.pin + v.cache * v.pin * (1 - v.disc)) / 1e6;
-  const outputCost = (v.out * v.pout) / 1e6;
-  const perReq = inputCost + outputCost;
-  const month = perReq * v.req * 30;
-  const gpuMonth = v.gpu * 24 * 30;
-  const tokensPerSecNeeded = (v.req * (v.in + v.out)) / 86400;
-  document.getElementById("c-result").textContent =
-    `API: ${money(month)} / month (${money(perReq * 1000)} per 1,000 requests) · one GPU always on: ${money(gpuMonth)} / month`;
-  document.getElementById("c-detail").textContent =
-    `Your traffic is about ${tokensPerSecNeeded.toFixed(0)} tokens/s on average (input + output). ` +
-    (gpuMonth < month ? "At this volume, self-hosting may be cheaper, if one GPU can handle the traffic and quality is good enough."
-                      : `The API is cheaper here. A GPU only pays off above about ${(Math.ceil((gpuMonth / (perReq * 30)) / 100) * 100).toLocaleString("en-US")} requests per day.`);
-}
-cIds.forEach((id) => c[id].addEventListener("input", renderCost));
-renderCost();
-// ---- Demo 2: percentiles of simulated latencies (log-normal) ----
-const med = document.getElementById("p-med"), tail = document.getElementById("p-tail");
-function gauss() {
-  let u = 0; while (u === 0) u = Math.random();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
-}
-function labels() {
-  document.getElementById("p-med-out").textContent = med.value;
-  document.getElementById("p-tail-out").textContent = tail.value;
-}
-function runPct() {
-  const m = Number(med.value), s = Number(tail.value);
-  const xs = Array.from({ length: 1000 }, () => m * Math.exp(s * gauss())).sort((a, b) => a - b);
-  const pct = (q) => xs[Math.min(xs.length - 1, Math.floor(q * xs.length))];
-  const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
-  const rows = [["mean", mean], ["p50", pct(0.5)], ["p95", pct(0.95)], ["p99", pct(0.99)], ["max", xs[xs.length - 1]]];
-  const top = rows[rows.length - 1][1];
-  document.getElementById("p-result").textContent = `p95 is ${(pct(0.95) / pct(0.5)).toFixed(1)}× the median.`;
-  document.getElementById("p-bars").innerHTML = rows.map(([name, val]) => `
-    <div class="bar-row"><span class="bar-label">${name}</span>
-      <span class="bar-track"><span class="bar-fill" style="width:${((val / top) * 100).toFixed(1)}%"></span></span>
-      <span class="bar-value">${val.toFixed(2)} s</span></div>`).join("");
-}
-[med, tail].forEach((el) => el.addEventListener("input", labels));
-document.getElementById("p-run").addEventListener("click", runPct);
-labels();
-runPct();
-</script>

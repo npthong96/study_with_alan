@@ -54,12 +54,6 @@ quiz:
       - "It makes every request slower by 10 times"
     answer: 1
     explanation: "The model still picks among allowed tokens by its own probabilities. Wrong but valid values are possible, so you still validate and test."
-references:
-  - "Willard &amp; Louf (2023). <a href=\"https://arxiv.org/abs/2307.09702\">Efficient Guided Generation for Large Language Models</a>. The idea behind outlines: regex to state machine to token index."
-  - "Dong et al. (2024). <a href=\"https://arxiv.org/abs/2411.15100\">XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models</a>."
-  - "Tam et al. (2024). <a href=\"https://arxiv.org/abs/2408.02442\">Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of LLMs</a>."
-  - "Outlines. <a href=\"https://github.com/dottxt-ai/outlines\">dottxt-ai/outlines on GitHub</a>."
-  - "vLLM. <a href=\"https://docs.vllm.ai/en/latest/features/structured_outputs.html\">Structured Outputs</a>."
 ---
 
       <section class="chapter" id="section-1">
@@ -76,24 +70,9 @@ references:
       <p>CV comparison: it is like class masking in a detector. If you know only "car", "bus" and "truck" can appear in a parking lot, you set the scores of the other classes to −∞ before taking the arg-max.</p>
       </section>
       <section class="chapter" id="section-2">
-      <h2>2. Watch it token by token</h2>
+      <h2>2. An example, token by token</h2>
       <p>The format here is very small: the output must be <code>{"label": "positive"}</code>, <code>{"label": "negative"}</code> or <code>{"label": "neutral"}</code>. The rule for each token is: <em>allowed if the text stays the start of a valid output</em>. The logits are made-up numbers for a chatty model, and decoding is greedy.</p>
-      <p>Try it with the constraint <strong>off</strong> first, then <strong>on</strong>. Watch step 6: the model prefers <code>Pos</code> with a capital letter, but the enum only allows lowercase.</p>
-      <details class="lab">
-        <summary>Interactive lab — masking tokens step by step</summary>
-      <div class="demo" id="cd-demo">
-        <div class="demo-row">
-          <label><input type="checkbox" id="cd-on" checked /> Constrained decoding on</label>
-          <button class="btn" type="button" id="cd-next">Next token</button>
-          <button class="btn secondary" type="button" id="cd-all">Run to the end</button>
-          <button class="btn secondary" type="button" id="cd-reset">Reset</button>
-        </div>
-        <p class="demo-head">Output so far</p>
-        <div class="output" id="cd-text"></div>
-        <div id="cd-table"></div>
-        <p class="result" id="cd-result" aria-live="polite"></p>
-      </div>
-      </details>
+      <p>Without the constraint, a chatty model may start with "Sure!" or write <code>Positive</code> with a capital letter, which the enum does not allow. With the constraint on, those tokens are removed before the model picks, so only lowercase <code>pos</code> can follow.</p>
       <p>Two things to notice. First, with the constraint on, the model never writes "Sure!" or a code fence, because <code>{</code> is the only allowed start. Second, at the end only <code>&lt;eos&gt;</code> (end of sequence) is allowed, so the model is forced to stop.</p>
       </section>
       <section class="chapter" id="section-3">
@@ -111,7 +90,7 @@ references:
       <h2>4. The code: outlines and vLLM</h2>
       <p class="note"><strong>Libraries in this lesson:</strong> <code>outlines</code> 1.x with Hugging Face <code>transformers</code> (runs the model inside your Python process), and a <strong>vLLM</strong> server with <code>response_format</code> (xgrammar inside). Both accept a Pydantic class or a JSON schema.</p>
       <h3>outlines with a local Hugging Face model</h3>
-<pre class="output"><code># pip install outlines transformers torch
+<pre class="output" data-lang="python"><code># pip install outlines transformers torch
 from typing import Literal
 from pydantic import BaseModel
 import outlines
@@ -138,7 +117,7 @@ label = model(prompt, Literal["positive", "negative", "neutral"])
 print(label)</code></pre>
       <p>This is the outlines 1.x API. Older tutorials use <code>outlines.generate.json(model, Review)</code>; the idea is the same. outlines can also constrain to a regex or a full grammar.</p>
       <h3>vLLM server (xgrammar inside)</h3>
-<pre class="output"><code># Terminal: vllm serve Qwen/Qwen2.5-7B-Instruct
+<pre class="output" data-lang="python"><code># Terminal: vllm serve Qwen/Qwen2.5-7B-Instruct
 from openai import OpenAI
 <span></span>
 vclient = OpenAI(base_url="http://localhost:8000/v1", api_key="none")
@@ -180,108 +159,3 @@ print(Review.model_validate_json(resp.choices[0].message.content))</code></pre>
         <li>It forces the <strong>format, not the truth</strong>. Mind field order, leave enough tokens, and still validate.</li>
       </ul>
       </section>
-<script>
-// ---- Token masking demo (made-up logits, greedy decoding) ----
-const cdValid = ['{"label": "positive"}', '{"label": "negative"}', '{"label": "neutral"}'];
-const EOS = "<eos>";
-// Constrained path: candidates at each step.
-const cdOnSteps = [
-  [["Sure", 3.0], ["Here", 2.1], ["```", 1.4], ["{", 1.2], ['{"', 1.0]],
-  [["\n", 2.2], ['"', 1.7], ['"label', 1.1], [" ", 0.6]],
-  [["label", 3.2], ["sentiment", 1.4], ["Label", 1.1]],
-  [['":', 3.0], ['"', 1.0], ['":"', 0.8]],
-  [[' "', 3.1], ['"', 1.5], ["\n", 0.7]],
-  [["Pos", 2.4], ["pos", 1.9], ["Positive", 1.2], ["neg", 0.4], ["mixed", 0.3], ["neutral", 0.2]],
-  [["itive", 3.5], ["ITIVE", 0.2], ["ture", 0.1]],
-  [['"}', 2.6], ['",', 1.6], ['"', 1.0]],
-  [["\n```", 2.8], [EOS, 1.5], ["\n", 0.9]],
-];
-// Free path: what the chatty model writes with no constraint.
-const cdOffSteps = [
-  [["Sure", 3.0], ["Here", 2.1], ["```", 1.4], ["{", 1.2]],
-  [["!", 2.8], [",", 1.9], [".", 0.7]],
-  [[" Here", 2.5], [" The", 1.6], [" {", 0.9]],
-  [[" is", 3.0], ["'s", 2.0]],
-  [[" the", 2.7], [" my", 0.5]],
-  [[" JSON", 2.4], [" answer", 1.9]],
-  [[":\n", 2.6], [":", 1.5]],
-  [["```json\n", 2.2], ["{", 1.8]],
-  [['{"', 3.0], ["{\n", 1.4]],
-  [["label", 3.1], ["sentiment", 1.5]],
-  [['":', 3.0], ['"', 0.6]],
-  [[' "', 3.0], ['"', 1.0]],
-  [["Pos", 2.4], ["pos", 1.9], ["Positive", 1.2]],
-  [["itive", 3.5], ["ITIVE", 0.2]],
-  [['"}', 2.6], ['",', 1.6]],
-  [["\n```", 2.8], [EOS, 1.5]],
-  [[EOS, 3.0], ["\n", 0.4]],
-];
-const cdOn = document.getElementById("cd-on");
-const cdTextEl = document.getElementById("cd-text");
-const cdTable = document.getElementById("cd-table");
-const cdResult = document.getElementById("cd-result");
-const cdNextBtn = document.getElementById("cd-next");
-const cdAllBtn = document.getElementById("cd-all");
-const cdEsc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-const cdShow = (t) => cdEsc(t === EOS ? "<eos>" : t.replace(/\n/g, "\\n").replace(/ /g, "␣"));
-let cdText = "", cdStep = 0, cdDone = false;
-function cdAllowed(text, tok) {
-  if (tok === EOS) return cdValid.includes(text);
-  return cdValid.some((v) => v.startsWith(text + tok));
-}
-function cdSoftmax(xs) {
-  const m = Math.max(...xs);
-  const e = xs.map((x) => Math.exp(x - m));
-  const s = e.reduce((a, b) => a + b, 0);
-  return e.map((x) => x / s);
-}
-function cdSteps() { return cdOn.checked ? cdOnSteps : cdOffSteps; }
-function cdRender(rows) {
-  cdTextEl.textContent = cdText || " ";
-  if (!rows) { cdTable.innerHTML = ""; return; }
-  cdTable.innerHTML = `<table><thead><tr><th>Token</th><th>Logit</th><th>p before</th><th>Mask</th><th>p after</th></tr></thead><tbody>${rows.map((r) =>
-    `<tr${r.pick ? ' class="is-selected"' : ""}><td><span class="chip${r.allowed ? "" : " off"}${r.pick ? " pick" : ""}">${cdShow(r.tok)}</span></td><td>${r.logit.toFixed(1)}</td><td>${(r.p * 100).toFixed(1)}%</td><td class="${r.allowed ? "ok" : "bad"}">${r.allowed ? "allowed" : "−∞"}</td><td>${r.allowed ? (r.q * 100).toFixed(1) + "%" : "0%"}</td></tr>`).join("")}</tbody></table>`;
-}
-function cdCheckFinal() {
-  let msg;
-  try {
-    const obj = JSON.parse(cdText);
-    const ok = ["positive", "negative", "neutral"].includes(obj.label);
-    msg = ok ? `<span class="ok">✓ json.loads() works and label "${cdEsc(obj.label)}" is in the enum.</span>`
-             : `<span class="bad">✗ Valid JSON, but label "${cdEsc(String(obj.label))}" is not in the enum.</span>`;
-  } catch (e) {
-    msg = '<span class="bad">✗ json.loads() fails: extra text and a code fence around the JSON (and "Positive" is not in the enum).</span>';
-  }
-  cdResult.innerHTML = msg;
-}
-function cdNext() {
-  if (cdDone) return;
-  const cands = cdSteps()[cdStep];
-  const constrained = cdOn.checked;
-  const probs = cdSoftmax(cands.map(([, l]) => l));
-  const allowed = cands.map(([tok]) => !constrained || cdAllowed(cdText, tok));
-  const kept = cands.map(([, l], i) => (allowed[i] ? l : -Infinity));
-  const q = cdSoftmax(kept.map((l) => (l === -Infinity ? -1e9 : l))).map((x, i) => (allowed[i] ? x : 0));
-  let best = -1;
-  kept.forEach((l, i) => { if (allowed[i] && (best < 0 || l > kept[best])) best = i; });
-  const rows = cands.map(([tok, logit], i) => ({ tok, logit, p: probs[i], allowed: allowed[i], q: q[i], pick: i === best }));
-  const tok = cands[best][0];
-  cdStep += 1;
-  if (tok === EOS) { cdDone = true; cdCheckFinal(); }
-  else cdText += tok;
-  cdRender(rows);
-  if (!cdDone) cdResult.textContent = `Step ${cdStep}: picked ${tok === EOS ? "<eos>" : JSON.stringify(tok)}.`;
-  cdNextBtn.disabled = cdAllBtn.disabled = cdDone;
-}
-function cdReset() {
-  cdText = ""; cdStep = 0; cdDone = false;
-  cdResult.textContent = "Press \"Next token\" to start.";
-  cdNextBtn.disabled = cdAllBtn.disabled = false;
-  cdRender(null);
-}
-cdNextBtn.addEventListener("click", cdNext);
-cdAllBtn.addEventListener("click", () => { while (!cdDone) cdNext(); });
-document.getElementById("cd-reset").addEventListener("click", cdReset);
-cdOn.addEventListener("change", cdReset);
-cdReset();
-</script>

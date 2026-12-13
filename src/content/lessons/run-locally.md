@@ -54,17 +54,12 @@ quiz:
       - "The number of users"
     answer: 1
     explanation: "Layers on the GPU run fast; layers left on the CPU are slower. -ngl 99 means 'all layers'."
-references:
-  - "<a href=\"https://github.com/ggml-org/llama.cpp\">llama.cpp on GitHub</a>, including the <code>llama-server</code> docs."
-  - "<a href=\"https://github.com/ollama/ollama\">Ollama on GitHub</a> and its <a href=\"https://github.com/ollama/ollama/blob/main/docs/openai.md\">OpenAI compatibility</a> notes."
-  - "<a href=\"https://github.com/ggml-org/ggml/blob/master/docs/gguf.md\">GGUF file format specification</a>."
-  - "Dettmers &amp; Zettlemoyer (2023). <a href=\"https://arxiv.org/abs/2212.09720\">The case for 4-bit precision: k-bit Inference Scaling Laws</a>."
 ---
 
       <section class="chapter" id="section-1">
       <h2>1. Ollama: the quick start</h2>
       <p>Ollama downloads models, manages them, and runs a local server. After installing it from ollama.com:</p>
-<pre class="output"><code># chat in the terminal (downloads the model the first time)
+<pre class="output" data-lang="bash"><code># chat in the terminal (downloads the model the first time)
 ollama run qwen2.5:7b
 <span></span>
 # list your downloaded models
@@ -77,7 +72,7 @@ curl http://localhost:11434/api/generate -d '{
   "stream": false
 }'</code></pre>
       <p>Ollama also offers an <strong>OpenAI-compatible</strong> endpoint, so the same Python code you saw in LLM Basics - 7 works with a local model:</p>
-<pre class="output"><code>from openai import OpenAI
+<pre class="output" data-lang="python"><code>from openai import OpenAI
 <span></span>
 client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")  # key is not checked
 reply = client.chat.completions.create(
@@ -89,7 +84,7 @@ print(reply.choices[0].message.content)</code></pre>
       <section class="chapter" id="section-2">
       <h2>2. llama.cpp: more control</h2>
       <p>llama.cpp is a C/C++ engine that runs models on CPUs, NVIDIA and AMD GPUs, and Apple Silicon. It uses <strong>GGUF</strong> files: one file that holds the (usually quantized) weights, the tokenizer and the chat template.</p>
-<pre class="output"><code># one-off generation from a local GGUF file
+<pre class="output" data-lang="bash"><code># one-off generation from a local GGUF file
 llama-cli -m qwen2.5-7b-instruct-q4_k_m.gguf -p "Hello" -n 128
 <span></span>
 # OpenAI-compatible server on port 8080; download from Hugging Face,
@@ -128,28 +123,6 @@ llama-server -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M -ngl 99 -c 8192 --port 808
       <p><strong>Speed:</strong> writing each token needs to read all the weights from memory once. So generation speed is usually limited by <em>memory bandwidth</em>, not by compute:</p>
       <p class="note" style="text-align:center"><code>max tokens per second ≈ memory bandwidth ÷ size of the weights</code></p>
       <p>This is an upper limit; real speed is often 50–80% of it. For Mixture-of-Experts models, use the size of the <em>active</em> weights for speed, but the total size for memory.</p>
-      <details class="lab">
-        <summary>Interactive lab — will it fit and how fast?</summary>
-      <div class="demo" id="fit-demo">
-        <div class="demo-row" role="group" aria-label="Hardware presets">
-          <button class="btn secondary" type="button" data-hw="60,32">Laptop CPU, 32 GB RAM</button>
-          <button class="btn secondary" type="button" data-hw="272,8">RTX 4060, 8 GB</button>
-          <button class="btn secondary" type="button" data-hw="1008,24">RTX 4090, 24 GB</button>
-          <button class="btn secondary" type="button" data-hw="273,48">Mac M4 Pro, 48 GB</button>
-        </div>
-        <div class="calc-grid">
-          <label>Parameters (billions) <input type="number" id="fit-params" min="0.5" step="0.5" value="7" /></label>
-          <label>Quantization
-            <select id="fit-bits"><option value="16">F16 (16 bits)</option><option value="8.5">Q8_0 (~8.5)</option><option value="5.7">Q5_K_M (~5.7)</option><option value="4.9" selected>Q4_K_M (~4.9)</option><option value="3.9">Q3_K_M (~3.9)</option></select>
-          </label>
-          <label>KV cache (GB) <input type="number" id="fit-kv" min="0" step="0.25" value="0.5" /></label>
-          <label>Memory available (GB) <input type="number" id="fit-mem" min="1" value="24" /></label>
-          <label>Memory bandwidth (GB/s) <input type="number" id="fit-bw" min="1" value="1008" /></label>
-        </div>
-        <p class="result" id="fit-result" aria-live="polite"></p>
-        <p class="stat" id="fit-detail"></p>
-      </div>
-      </details>
       </section>
       <section class="chapter" id="section-5">
       <h2>Key takeaways</h2>
@@ -160,26 +133,3 @@ llama-server -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M -ngl 99 -c 8192 --port 808
         <li>Memory ≈ weights + KV cache + extra; speed is limited by memory bandwidth ÷ weight size.</li>
       </ul>
       </section>
-<script>
-// ---- Fit and speed estimator ----
-const ids = ["params", "bits", "kv", "mem", "bw"];
-const els = Object.fromEntries(ids.map((id) => [id, document.getElementById(`fit-${id}`)]));
-function renderFit() {
-  const v = Object.fromEntries(ids.map((id) => [id, Math.max(0, Number(els[id].value) || 0)]));
-  const weights = (v.params * v.bits) / 8; // GB (1e9 bytes)
-  const total = weights + v.kv + 0.75;
-  const speed = weights > 0 ? v.bw / weights : 0;
-  const fits = total <= v.mem;
-  document.getElementById("fit-result").textContent =
-    `${fits ? "Fits" : "Does not fit"}: needs about ${total.toFixed(1)} GB of ${v.mem} GB · max speed about ${speed.toFixed(0)} tokens/s`;
-  document.getElementById("fit-detail").textContent =
-    `Weights ${weights.toFixed(1)} GB + KV cache ${v.kv} GB + ~0.75 GB extra. Real speed is often 50–80% of the maximum` +
-    (fits ? "." : ". Try a smaller quantization, a smaller model, or put only some layers on the GPU (much slower).");
-}
-ids.forEach((id) => els[id].addEventListener("input", renderFit));
-document.querySelectorAll("[data-hw]").forEach((b) => b.addEventListener("click", () => {
-  const [bw, mem] = b.dataset.hw.split(",");
-  els.bw.value = bw; els.mem.value = mem; renderFit();
-}));
-renderFit();
-</script>

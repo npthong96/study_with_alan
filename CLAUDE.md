@@ -9,12 +9,12 @@ and support for future dynamic features.
 - Pagefind for search; Supabase only when dynamic data is needed.
 
 ## Design
-- Prefer SVG, Mermaid, CSS and interactive simulations over online JPG images.
+- Prefer SVG, Mermaid, CSS and simulations over online JPG images.
 
 ## Content
 - Write all posts in Simple English.
 - Include a title, date, topic, learning objectives, explanation,
-  examples, key takeaways and references where relevant.
+  examples, key takeaways.
 - Every lesson must include a quiz with 3–5 questions and answer explanations.
 
 ## Quiz

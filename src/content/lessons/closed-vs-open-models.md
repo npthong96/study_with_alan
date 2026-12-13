@@ -54,11 +54,6 @@ quiz:
       - "It needs 4 GPUs"
     answer: 1
     explanation: "Q4_K_M is a llama.cpp quantization type with about 4-bit weights, which makes the file much smaller."
-references:
-  - "Hugging Face. <a href=\"https://huggingface.co/models\">Model Hub</a>: model cards, licenses and files for open models."
-  - "Open Source Initiative. <a href=\"https://opensource.org/ai/open-source-ai-definition\">The Open Source AI Definition</a>."
-  - "Qwen team. <a href=\"https://github.com/QwenLM\">QwenLM on GitHub</a>."
-  - "LMArena. <a href=\"https://lmarena.ai\">Leaderboard</a> comparing closed and open models by human votes."
 ---
 
 <section class="chapter" id="section-1">
@@ -97,27 +92,13 @@ references:
 </section>
 <section class="chapter" id="section-4">
 <h2>4. Reading model names</h2>
-<p>Open model names pack a lot of information. Try some names in the lab:</p>
+<p>Open model names pack a lot of information:</p>
 <ul>
   <li><strong>Size:</strong> <code>7B</code> = 7 billion parameters. Bigger is usually smarter but needs more memory.</li>
   <li><strong>Mixture of Experts:</strong> <code>30B-A3B</code> = 30B parameters in total, but only about 3B are <em>active</em> for each token. Faster than a dense 30B model, but all 30B must still fit in memory.</li>
   <li><strong>Type:</strong> <code>Instruct</code> or <code>Chat</code> = tuned to follow instructions (LLM Basics - 3). <code>Base</code> = pretrained only.</li>
   <li><strong>Format and quantization:</strong> <code>GGUF</code> is the file format for llama.cpp and Ollama; <code>Q4_K_M</code> means about 4-bit weights; <code>AWQ</code>, <code>GPTQ</code> and <code>FP8</code> are other compressed formats, common with vLLM.</li>
 </ul>
-<details class="lab">
-  <summary>Interactive lab — read a model name</summary>
-<div class="demo" id="name-demo">
-  <label for="nm-in">Model name</label>
-  <input type="text" id="nm-in" value="Qwen2.5-7B-Instruct-Q4_K_M.gguf" />
-  <div class="demo-row">
-    <button class="btn secondary" type="button" data-name="Llama-3.1-8B-Instruct">Llama-3.1-8B-Instruct</button>
-    <button class="btn secondary" type="button" data-name="Qwen3-30B-A3B-Instruct-2507-FP8">Qwen3-30B-A3B-…-FP8</button>
-    <button class="btn secondary" type="button" data-name="gemma-2-9b-it-AWQ">gemma-2-9b-it-AWQ</button>
-    <button class="btn secondary" type="button" data-name="Mistral-7B-v0.3">Mistral-7B-v0.3</button>
-  </div>
-  <table><tbody id="nm-out"></tbody></table>
-</div>
-</details>
 </section>
 <section class="chapter" id="section-5">
 <h2>Key takeaways</h2>
@@ -128,37 +109,3 @@ references:
   <li>Model names tell you the size, active parameters (MoE), type (Instruct/Base) and file format or quantization.</li>
 </ul>
 </section>
-<script>
-// ---- Model name reader ----
-const rules = [
-  [/^(qwen|llama|gemma|mistral|mixtral|deepseek|phi|olmo)(?:[-_]?(\d+(?:\.\d+)?)(?![\d.]*b))?/i, (m) => ["Family", m[2] ? `${m[1]}, version ${m[2]}` : m[1]]],
-  [/[-_]v(\d+(?:\.\d+)?)/i, (m) => ["Version", m[1]]],
-  [/(\d+(?:\.\d+)?)b-a(\d+(?:\.\d+)?)b/i, (m) => ["Size", `${m[1]}B parameters in total, about ${m[2]}B active per token (Mixture of Experts)`]],
-  [/(?:^|[-_])(\d+(?:\.\d+)?)b(?=[-_.]|$)/i, (m) => ["Size", `${m[1]} billion parameters`]],
-  [/instruct|chat|-it(?=[-_.]|$)/i, () => ["Type", "Instruction-tuned: ready for chat and instructions"]],
-  [/base/i, () => ["Type", "Base model: pretrained only, continues text"]],
-  [/(?:^|[-_])(2\d{3})(?=[-_.]|$)/, (m) => ["Release", `${m[1]} (a date code, e.g. 2507 = July 2025)`]],
-  [/q(\d)_k_(s|m|l)|q(\d)_0/i, (m) => ["Quantization", `about ${m[1] || m[3]}-bit weights (llama.cpp type)`]],
-  [/awq/i, () => ["Quantization", "AWQ, 4-bit (common with vLLM)"]],
-  [/gptq/i, () => ["Quantization", "GPTQ (common with vLLM)"]],
-  [/fp8/i, () => ["Quantization", "FP8, 8-bit floating point (needs a recent GPU)"]],
-  [/gguf/i, () => ["File format", "GGUF, for llama.cpp and Ollama"]],
-];
-const nmIn = document.getElementById("nm-in");
-function readName() {
-  const name = nmIn.value.trim();
-  const found = new Map();
-  for (const [re, fn] of rules) {
-    const m = name.match(re);
-    if (!m) continue;
-    const [key, value] = fn(m);
-    if (!found.has(key)) found.set(key, value);
-  }
-  if (!found.has("Type") && found.has("Size")) found.set("Type", "Not stated: often a base model. Check the model card.");
-  const rows = [...found].map(([k, v]) => `<tr><td>${k}</td><td>${v.replace(/[<>&]/g, "")}</td></tr>`);
-  document.getElementById("nm-out").innerHTML = rows.length ? rows.join("") : "<tr><td>?</td><td>No known parts found.</td></tr>";
-}
-nmIn.addEventListener("input", readName);
-document.querySelectorAll("[data-name]").forEach((b) => b.addEventListener("click", () => { nmIn.value = b.dataset.name; readName(); }));
-readName();
-</script>

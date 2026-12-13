@@ -54,11 +54,6 @@ quiz:
       - "The model with the longest context"
     answer: 1
     explanation: "If a smaller model meets your bar, it saves cost and latency. Keep the test set to re-check later."
-references:
-  - "LMArena. <a href=\"https://lmarena.ai\">Leaderboard</a> based on human preference votes."
-  - "Artificial Analysis. <a href=\"https://artificialanalysis.ai\">Model comparisons</a> of quality, price and speed."
-  - "Liang et al. (2022). <a href=\"https://arxiv.org/abs/2211.09110\">Holistic Evaluation of Language Models (HELM)</a>."
-  - "Sainz et al. (2023). <a href=\"https://arxiv.org/abs/2310.18018\">NLP Evaluation in trouble: On the Need to Measure LLM Data Contamination for each Benchmark</a>."
 ---
 
 <section class="chapter" id="section-1">
@@ -95,34 +90,12 @@ references:
   <li>Write the correct answer for each, and decide how to score: exact match, field-level accuracy, or a rubric.</li>
   <li>Keep it fixed, so you can compare models fairly over time.</li>
 </ul>
-<p>How many examples do you need? The lab shows the uncertainty of an accuracy measured on <em>n</em> examples (a 95% margin of error). With 50 examples, "88% vs. 92%" is usually not a real difference.</p>
-<details class="lab">
-  <summary>Interactive lab — how many test examples?</summary>
-<div class="demo" id="n-demo">
-  <div class="calc-grid">
-    <label>Number of test examples: <output id="n-n-out"></output><input type="range" id="n-n" min="10" max="1000" step="10" value="50" /></label>
-    <label>Measured accuracy: <output id="n-p-out"></output><input type="range" id="n-p" min="0.5" max="0.99" step="0.01" value="0.9" /></label>
-  </div>
-  <p class="result" id="n-result" aria-live="polite"></p>
-  <p class="stat">Uses the normal approximation: ± 1.96 × √(p(1−p)/n). It is a rough guide, less exact near 0% or 100%.</p>
-</div>
-</details>
+<p>How many examples do you need? An accuracy measured on only a few examples is uncertain. With 50 examples, the 95% margin of error is about ±8 points, so "88% vs. 92%" is usually not a real difference.</p>
 <p>CV comparison: it is the same as choosing a detector. You would not pick one only from its COCO mAP; you test it on images from your own cameras.</p>
 </section>
 <section class="chapter" id="section-4">
 <h2>4. Compare with a weighted table</h2>
-<p>After testing, put the results in a table and weight what matters to you. The scores below are <em>examples</em> for four typical options; replace them with your own measurements. Move the weights and watch the ranking change.</p>
-<details class="lab">
-  <summary>Interactive lab — weighted decision table</summary>
-<div class="demo" id="w-demo">
-  <div class="calc-grid" id="w-weights"></div>
-  <table>
-    <thead><tr><th>Option</th><th>Quality</th><th>Low cost</th><th>Speed</th><th>Privacy</th><th>Weighted score</th></tr></thead>
-    <tbody id="w-body"></tbody>
-  </table>
-  <p class="result" id="w-result" aria-live="polite"></p>
-</div>
-</details>
+<p>After testing, put the results in a table and weight what matters to you. Score each option on each criterion (quality, speed, cost, data rules), multiply each score by its weight, and add them up. Small changes in the weights can change the ranking, so agree on the weights before you look at the results.</p>
 </section>
 <section class="chapter" id="section-5">
 <h2>5. Common good patterns</h2>
@@ -142,45 +115,3 @@ references:
   <li>Use a weighted table, choose the <strong>smallest model that passes</strong>, and keep it easy to swap.</li>
 </ul>
 </section>
-<script>
-// ---- Demo 1: margin of error ----
-const nIn = document.getElementById("n-n"), pIn = document.getElementById("n-p");
-function renderN() {
-  const n = Number(nIn.value), p = Number(pIn.value);
-  document.getElementById("n-n-out").textContent = n;
-  document.getElementById("n-p-out").textContent = `${Math.round(p * 100)}%`;
-  const moe = 1.96 * Math.sqrt((p * (1 - p)) / n);
-  const lo = Math.max(0, p - moe), hi = Math.min(1, p + moe);
-  document.getElementById("n-result").textContent =
-    `${Math.round(p * 100)}% ± ${(moe * 100).toFixed(1)} points → the real accuracy is probably between ${(lo * 100).toFixed(0)}% and ${(hi * 100).toFixed(0)}%`;
-}
-[nIn, pIn].forEach((el) => el.addEventListener("input", renderN));
-renderN();
-// ---- Demo 2: weighted decision table (example scores 1–5) ----
-const criteria = ["Quality", "Low cost", "Speed", "Privacy"];
-const options = [
-  ["Large closed API model", [5, 2, 3, 2]],
-  ["Small closed API model", [3, 5, 5, 2]],
-  ["Open 70B, own GPUs", [4, 2, 3, 5]],
-  ["Open 8B, local", [2, 4, 4, 5]],
-];
-const weights = [3, 2, 2, 1];
-document.getElementById("w-weights").innerHTML = criteria.map((c, i) =>
-  `<label>${c} weight: <output id="w-out-${i}">${weights[i]}</output><input type="range" min="0" max="5" step="1" value="${weights[i]}" data-w="${i}" /></label>`).join("");
-function renderW() {
-  const totalW = weights.reduce((a, b) => a + b, 0) || 1;
-  const scored = options.map(([name, s]) => [name, s, s.reduce((a, v, i) => a + v * weights[i], 0) / totalW]);
-  const best = Math.max(...scored.map((r) => r[2]));
-  document.getElementById("w-body").innerHTML = scored.map(([name, s, score]) =>
-    `<tr${score === best ? ' class="best"' : ""}><td>${name}</td>${s.map((v) => `<td>${v}</td>`).join("")}<td>${score.toFixed(2)}</td></tr>`).join("");
-  const winners = scored.filter((r) => r[2] === best).map((r) => r[0]);
-  document.getElementById("w-result").textContent = `Best with these weights: ${winners.join(" and ")}`;
-}
-document.querySelectorAll("[data-w]").forEach((el) => el.addEventListener("input", () => {
-  const i = Number(el.dataset.w);
-  weights[i] = Number(el.value);
-  document.getElementById(`w-out-${i}`).textContent = el.value;
-  renderW();
-}));
-renderW();
-</script>

@@ -54,11 +54,6 @@ quiz:
       - "Use JSON mode"
     answer: 1
     explanation: "Chunk with a little overlap, extract per chunk, keep where each value came from, and merge the results in code."
-references:
-  - "Xu et al. (2023). <a href=\"https://arxiv.org/abs/2312.17617\">Large Language Models for Generative Information Extraction: A Survey</a>."
-  - "Google. <a href=\"https://github.com/google/langextract\">LangExtract</a>. An open-source library that links each extracted value to its place in the source text."
-  - "OpenAI. <a href=\"https://platform.openai.com/docs/guides/batch\">Batch API guide</a>. Cheaper processing for large offline jobs."
-  - "Pydantic. <a href=\"https://docs.pydantic.dev/latest/concepts/fields/\">Fields</a>. Descriptions and constraints for each field."
 ---
 
       <section class="chapter" id="section-1">
@@ -121,7 +116,7 @@ references:
         <li><strong>Give format rules.</strong> Units, currency, date format, "as written" or "translated". Without rules, two correct answers can look different.</li>
         <li><strong>Add one tricky example</strong> (few-shot) for the case the model gets wrong most often.</li>
       </ul>
-<pre class="output"><code>from typing import Literal, Optional
+<pre class="output" data-lang="python"><code>from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field
 <span></span>
 class JobPost(BaseModel):
@@ -177,21 +172,8 @@ print(job, problems)</code></pre>
         </tbody>
       </table>
       <p>For list fields like <code>skills</code>, match items and compute <strong>precision</strong> (how many predicted items are right), <strong>recall</strong> (how many gold items were found) and <strong>F1</strong>, just like matching boxes to ground truth.</p>
-      <p>Before comparing, <strong>normalize</strong>: lowercase, remove spaces, punctuation and Vietnamese accents. Otherwise "Ha Noi" vs "Hanoi" counts as an error and you waste time fixing the wrong thing. The lab scores three example posts. Turn normalization on and off and see how the numbers change.</p>
-      <details class="lab">
-        <summary>Interactive lab — extraction scorer</summary>
-      <div class="demo" id="sc-demo">
-        <div class="demo-row">
-          <label for="sc-doc">Document:</label>
-          <select id="sc-doc"></select>
-          <label><input type="checkbox" id="sc-norm" checked /> Normalize before comparing</label>
-        </div>
-        <p class="stat" id="sc-text"></p>
-        <div id="sc-table"></div>
-        <p class="result" id="sc-total" aria-live="polite"></p>
-      </div>
-      </details>
-<pre class="output"><code>import unicodedata
+      <p>Before comparing, <strong>normalize</strong>: lowercase, remove spaces, punctuation and Vietnamese accents. Otherwise "Ha Noi" vs "Hanoi" counts as an error and you waste time fixing the wrong thing.</p>
+<pre class="output" data-lang="python"><code>import unicodedata
 <span></span>
 def norm(v):
     if v is None:
@@ -215,7 +197,7 @@ def score_list(gold, pred):
     recall = tp / len(g) if g else 1.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     return precision, recall, f1</code></pre>
-      <p>Look at the errors, not only the score. In the lab, the invented city and salary in document 2 point to a missing rule in the prompt; the translated title in document 3 points to an unclear field description.</p>
+      <p>Look at the errors, not only the score. An invented city or salary usually points to a missing rule in the prompt ("use null if the text does not say"); a translated job title usually points to an unclear field description.</p>
       </section>
       <section class="chapter" id="section-5">
       <h2>5. Long documents, cost and privacy</h2>
@@ -246,78 +228,3 @@ def score_list(gold, pred):
         <li>Chunk long documents, use cascades and batch APIs for cost, and local models for private data.</li>
       </ul>
       </section>
-<script>
-// ---- Extraction scorer (example gold labels and model outputs) ----
-const scFields = ["title", "company", "city", "work_mode", "salary_min", "salary_max", "currency"];
-const scDocs = [
-  {
-    name: "1. Hanoi AI job (Vietnamese)",
-    text: "Tuyển AI Engineer (Computer Vision) - ABC Tech. Làm việc hybrid tại Hà Nội, 3 ngày/tuần ở văn phòng. Lương 25 - 40 triệu/tháng. Yêu cầu: Python, PyTorch, OpenCV; biết Docker là lợi thế.",
-    gold: { title: "AI Engineer (Computer Vision)", company: "ABC Tech", city: "Hanoi", work_mode: "hybrid", salary_min: 25000000, salary_max: 40000000, currency: "VND", skills: ["Python", "PyTorch", "OpenCV", "Docker"] },
-    pred: { title: "AI engineer (computer vision)", company: "ABC Tech", city: "Ha Noi", work_mode: "hybrid", salary_min: 25000000, salary_max: 40000000, currency: "VND", skills: ["Python", "Pytorch", "OpenCV", "Docker", "Git"] },
-  },
-  {
-    name: "2. Remote data job (English)",
-    text: "Senior Data Scientist at Lotus Data. Fully remote (Vietnam time zone). Must have: SQL, Python, Spark. Nice to have: Airflow. Salary: competitive.",
-    gold: { title: "Senior Data Scientist", company: "Lotus Data", city: null, work_mode: "remote", salary_min: null, salary_max: null, currency: null, skills: ["SQL", "Python", "Spark", "Airflow"] },
-    pred: { title: "Senior Data Scientist", company: "Lotus Data", city: "Ho Chi Minh City", work_mode: "remote", salary_min: 30000000, salary_max: null, currency: "VND", skills: ["SQL", "Python", "Spark"] },
-  },
-  {
-    name: "3. Da Nang labeling job (Vietnamese)",
-    text: "Cần gấp: Nhân viên gán nhãn dữ liệu (data labeling), làm tại văn phòng Đà Nẵng. Thu nhập 8-10 triệu. Biết dùng CVAT hoặc Label Studio.",
-    gold: { title: "Nhân viên gán nhãn dữ liệu (data labeling)", company: null, city: "Da Nang", work_mode: "onsite", salary_min: 8000000, salary_max: 10000000, currency: "VND", skills: ["CVAT", "Label Studio"] },
-    pred: { title: "Data Labeling Staff", company: null, city: "Đà Nẵng", work_mode: "onsite", salary_min: 8000000, salary_max: 10000000, currency: "VND", skills: ["CVAT", "Label Studio"] },
-  },
-];
-const scDoc = document.getElementById("sc-doc");
-const scNorm = document.getElementById("sc-norm");
-const scEsc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-function scN(v) {
-  if (v === null || v === undefined) return null;
-  if (!scNorm.checked) return String(v);
-  return String(v).replace(/đ/g, "d").replace(/Đ/g, "D").normalize("NFD").replace(/[̀-ͯ]/g, "")
-    .toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-function scField(g, p) {
-  const gn = scN(g), pn = scN(p);
-  if (gn === null) return pn === null ? "correct" : "invented";
-  if (pn === null) return "missed";
-  return gn === pn ? "correct" : "wrong";
-}
-function scList(g, p) {
-  const gs = new Set(g.map(scN)), ps = new Set(p.map(scN));
-  const tp = [...ps].filter((x) => gs.has(x)).length;
-  const precision = ps.size ? tp / ps.size : 1, recall = gs.size ? tp / gs.size : 1;
-  const f1 = precision + recall ? (2 * precision * recall) / (precision + recall) : 0;
-  return { tp, precision, recall, f1 };
-}
-const scShow = (v) => (v === null ? "<em>null</em>" : Array.isArray(v) ? scEsc(v.join(", ")) : scEsc(typeof v === "number" ? v.toLocaleString("en-US") : v));
-const scCls = { correct: "ok", wrong: "bad", missed: "bad", invented: "bad" };
-scDoc.innerHTML = scDocs.map((d, i) => `<option value="${i}">${scEsc(d.name)}</option>`).join("");
-function scRender() {
-  const d = scDocs[Number(scDoc.value)];
-  document.getElementById("sc-text").textContent = `Text: "${d.text}"`;
-  const rows = scFields.map((f) => {
-    const r = scField(d.gold[f], d.pred[f]);
-    return `<tr><td>${f}</td><td>${scShow(d.gold[f])}</td><td>${scShow(d.pred[f])}</td><td class="${scCls[r]}">${r}</td></tr>`;
-  });
-  const l = scList(d.gold.skills, d.pred.skills);
-  rows.push(`<tr><td>skills</td><td>${scShow(d.gold.skills)}</td><td>${scShow(d.pred.skills)}</td><td>P ${l.precision.toFixed(2)} · R ${l.recall.toFixed(2)} · F1 ${l.f1.toFixed(2)}</td></tr>`);
-  document.getElementById("sc-table").innerHTML = `<table><thead><tr><th>Field</th><th>Gold</th><th>Model</th><th>Result</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
-  // Totals over all three documents
-  const count = { correct: 0, wrong: 0, missed: 0, invented: 0 };
-  let tp = 0, nPred = 0, nGold = 0;
-  for (const doc of scDocs) {
-    for (const f of scFields) count[scField(doc.gold[f], doc.pred[f])] += 1;
-    const x = scList(doc.gold.skills, doc.pred.skills);
-    tp += x.tp; nPred += new Set(doc.pred.skills.map(scN)).size; nGold += new Set(doc.gold.skills.map(scN)).size;
-  }
-  const total = scDocs.length * scFields.length;
-  const P = tp / nPred, R = tp / nGold, F = (2 * P * R) / (P + R);
-  document.getElementById("sc-total").textContent =
-    `All 3 documents: field accuracy ${count.correct}/${total} (${Math.round((100 * count.correct) / total)}%) · wrong ${count.wrong} · missed ${count.missed} · invented ${count.invented} · skills P ${P.toFixed(2)} R ${R.toFixed(2)} F1 ${F.toFixed(2)}`;
-}
-scDoc.addEventListener("change", scRender);
-scNorm.addEventListener("change", scRender);
-scRender();
-</script>

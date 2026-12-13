@@ -26,7 +26,7 @@ objectives:
         <li>optional: one cheap <strong>API</strong> model you already have access to</li>
       </ul>
       <p>Use 10 reviews. Here are three to start; write seven more (short, long, angry, mixed, with typos):</p>
-<pre class="output"><code>REVIEWS = [
+<pre class="output" data-lang="python"><code>REVIEWS = [
     "Giao hàng nhanh, đóng gói cẩn thận. Tai nghe nghe hay nhưng pin hơi yếu.",
     "Áo bị lỗi đường may, nhắn shop 3 ngày không trả lời. Rất thất vọng!!!",
     "Nồi chiên dùng ổn, hơi ồn. Giá này thì chấp nhận được.",
@@ -69,7 +69,7 @@ objectives:
       <p>Try it yourself first. Open this only if you get stuck.</p>
       <details class="lab">
         <summary>Show a solution sketch</summary>
-<pre class="output"><code>import statistics
+<pre class="output" data-lang="python"><code>import statistics
 import time
 from openai import OpenAI
 <span></span>
@@ -115,7 +115,7 @@ def api_cost_per_1000(in_tokens: float, out_tokens: float,
     """Prices are per 1 million tokens. Returns the cost of 1,000 requests."""
     return 1000 * (in_tokens * price_in + out_tokens * price_out) / 1_000_000</code></pre>
       <p>A decision template:</p>
-<pre class="output"><code>Choice: qwen2.5:___ at temperature 0, max_tokens 120.
+<pre class="output" data-lang="text"><code>Choice: qwen2.5:___ at temperature 0, max_tokens 120.
 Why: quality ___ vs ___, median total time ___ s vs ___ s on my machine (___ GPU/CPU).
 Cost: local = no cost per call; the API would cost about $___ per 1,000 requests.
 Main risk: ___ (for example: mixed reviews are summarized too positively).

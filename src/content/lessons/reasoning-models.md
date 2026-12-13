@@ -54,40 +54,12 @@ quiz:
       - "Planning the steps of a complex agent task"
     answer: 2
     explanation: "A simple, high-volume task needs speed and low cost. Extra thinking adds cost without real benefit."
-references:
-  - "Wei et al. (2022). <a href=\"https://arxiv.org/abs/2201.11903\">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a>."
-  - "OpenAI (2024). <a href=\"https://openai.com/index/learning-to-reason-with-llms/\">Learning to Reason with LLMs</a>. The o1 announcement."
-  - "DeepSeek-AI (2025). <a href=\"https://arxiv.org/abs/2501.12948\">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a>."
-  - "Shao et al. (2024). <a href=\"https://arxiv.org/abs/2402.03300\">DeepSeekMath</a>. Introduces the GRPO method."
-  - "Snell et al. (2024). <a href=\"https://arxiv.org/abs/2408.03314\">Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</a>."
 ---
 
 <section class="chapter" id="section-1">
 <h2>1. Thinking in tokens</h2>
 <p>Remember from LLM Basics - 2: an LLM does a fixed amount of work for each token. A normal model must start the answer right away, so it has very little "room" to work out a hard problem. If the first words of its answer are wrong, it usually keeps going in the wrong direction.</p>
 <p>A reasoning model first writes <strong>thinking tokens</strong>: it breaks the problem into steps, tries ideas, checks its work, and fixes mistakes. Only then does it write the final answer. Every thinking token is extra computation that the model can use.</p>
-<details class="lab">
-  <summary>Interactive lab — normal model vs. reasoning model</summary>
-<div class="demo" id="think-demo">
-  <p class="stat" style="margin:0">Question: <strong>"A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?"</strong></p>
-  <div class="two-col">
-    <div>
-      <p class="demo-head">Normal model</p>
-      <pre class="output">The ball costs $0.10.</pre>
-      <p class="stat">Fast, but wrong. It gives the first answer that "feels" right.</p>
-    </div>
-    <div>
-      <p class="demo-head">Reasoning model</p>
-      <ol class="think-steps" id="think-steps" aria-live="polite"></ol>
-      <div class="demo-row">
-        <button class="btn" type="button" id="think-step">Show next thought</button>
-        <button class="btn secondary" type="button" id="think-reset">Reset</button>
-      </div>
-    </div>
-  </div>
-  <p class="stat">These outputs are written for this lesson to show the idea. They are not from a real model.</p>
-</div>
-</details>
 </section>
 <section class="chapter" id="section-2">
 <h2>2. Chain-of-thought: from prompt trick to training</h2>
@@ -109,20 +81,7 @@ references:
 <section class="chapter" id="section-4">
 <h2>4. Test-time compute</h2>
 <p>Before reasoning models, the main way to get a smarter model was to make it bigger and train it longer (<em>train-time compute</em>). Reasoning models add a second way: let the model <strong>think longer when it answers</strong> (<em>test-time compute</em>). On hard problems, more thinking tokens often means higher accuracy.</p>
-<p>Many APIs let you control this, for example with a "reasoning effort" setting (low / medium / high) or a "thinking budget" in tokens. But thinking is not free. Estimate the cost below:</p>
-<details class="lab">
-  <summary>Interactive lab — cost of thinking tokens</summary>
-<div class="demo" id="cost-demo">
-  <div class="calc-grid">
-    <label>Thinking tokens: <output id="c-think-out"></output><input type="range" id="c-think" min="0" max="20000" step="500" value="5000" /></label>
-    <label>Answer tokens: <output id="c-ans-out"></output><input type="range" id="c-ans" min="50" max="2000" step="50" value="300" /></label>
-    <label>Price per 1M output tokens ($) <input type="number" id="c-price" min="0" step="0.5" value="10" /></label>
-    <label>Speed (tokens per second) <input type="number" id="c-speed" min="1" value="80" /></label>
-  </div>
-  <p class="result" id="cost-result" aria-live="polite"></p>
-  <p class="stat">The price and speed are example values. Check the real numbers for the model you use.</p>
-</div>
-</details>
+<p>Many APIs let you control this, for example with a "reasoning effort" setting (low / medium / high) or a "thinking budget" in tokens. But thinking is not free: 2,000 thinking tokens for a 100-token answer means you pay for about 2,100 output tokens.</p>
 <p class="note">Thinking tokens are usually <strong>billed as output tokens</strong>, even when the API hides them from you. They also use space in the context window.</p>
 </section>
 <section class="chapter" id="section-5">
@@ -153,42 +112,3 @@ references:
   <li>Use them for math, code and planning; use a normal model for simple, fast or high-volume tasks.</li>
 </ul>
 </section>
-<script>
-// ---- Demo 1: reveal the reasoning step by step (pre-written) ----
-const thoughts = [
-  "Let the ball cost x. Then the bat costs x + 1.00.",
-  "Together: x + (x + 1.00) = 1.10.",
-  "So 2x = 0.10, and x = 0.05.",
-  "Check: ball 0.05 + bat 1.05 = 1.10 ✓, and 1.05 − 0.05 = 1.00 ✓.",
-  "Final answer: the ball costs $0.05.",
-];
-const stepsEl = document.getElementById("think-steps");
-const thinkBtn = document.getElementById("think-step");
-let shown = 0;
-function renderThoughts() {
-  stepsEl.innerHTML = thoughts.slice(0, shown)
-    .map((t, i) => `<li class="${i === thoughts.length - 1 ? "final" : ""}">${t}</li>`).join("");
-  thinkBtn.disabled = shown >= thoughts.length;
-}
-thinkBtn.addEventListener("click", () => { shown += 1; renderThoughts(); });
-document.getElementById("think-reset").addEventListener("click", () => { shown = 0; renderThoughts(); });
-renderThoughts();
-// ---- Demo 2: cost and time of thinking ----
-const cIds = ["think", "ans", "price", "speed"];
-const cInputs = cIds.map((id) => document.getElementById(`c-${id}`));
-function renderCost() {
-  const [think, ans, price, speed] = cInputs.map((el) => Math.max(0, Number(el.value) || 0));
-  document.getElementById("c-think-out").textContent = think.toLocaleString("en-US");
-  document.getElementById("c-ans-out").textContent = ans.toLocaleString("en-US");
-  const total = think + ans;
-  const cost = (total / 1e6) * price;
-  const seconds = speed > 0 ? total / speed : 0;
-  const plainCost = (ans / 1e6) * price;
-  document.getElementById("cost-result").textContent =
-    `${total.toLocaleString("en-US")} output tokens → $${cost.toFixed(4)} and about ${seconds.toFixed(0)} s per question ` +
-    `(without thinking: $${plainCost.toFixed(4)}, ${speed > 0 ? (ans / speed).toFixed(0) : 0} s). ` +
-    `For 10,000 questions: $${(cost * 1e4).toFixed(0)} vs $${(plainCost * 1e4).toFixed(0)}.`;
-}
-cInputs.forEach((el) => el.addEventListener("input", renderCost));
-renderCost();
-</script>

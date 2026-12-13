@@ -54,11 +54,6 @@ quiz:
       - "Only the tokenizer"
     answer: 1
     explanation: "The Instruct version went through SFT and preference tuning, so it follows instructions and uses the chat format."
-references:
-  - "Ouyang et al. (2022). <a href=\"https://arxiv.org/abs/2203.02155\">Training language models to follow instructions with human feedback</a>. InstructGPT, the classic RLHF paper."
-  - "Rafailov et al. (2023). <a href=\"https://arxiv.org/abs/2305.18290\">Direct Preference Optimization: Your Language Model is Secretly a Reward Model</a>. The DPO paper."
-  - "Touvron et al. (2023). <a href=\"https://arxiv.org/abs/2307.09288\">Llama 2: Open Foundation and Fine-Tuned Chat Models</a>. A detailed public report of pretraining, SFT and RLHF."
-  - "Lambert et al. (2022). <a href=\"https://huggingface.co/blog/rlhf\">Illustrating Reinforcement Learning from Human Feedback</a>. Hugging Face blog."
 ---
 
       <section class="chapter" id="section-1">
@@ -104,25 +99,12 @@ references:
       <h2>2. Pretraining: learn the language</h2>
       <p>In pretraining, the model reads a huge amount of text (web pages, books, code, papers) and learns one task: <strong>predict the next token</strong>. You saw this task in LLM Basics - 2. Modern models train on many trillions of tokens. For example, Meta trained Llama 3 on more than 15 trillion tokens.</p>
       <p>No labels are needed, because the text itself is the answer. This step uses most of the total compute and can cost millions of dollars.</p>
-      <p>The result is a <strong>base model</strong>. It knows a lot about language and the world, but it only <em>continues text</em>. It does not know that it should answer you. Try the demo below to see the difference.</p>
-      <details class="lab">
-        <summary>Interactive lab — same prompt, three models</summary>
-      <div class="demo" id="stage-demo">
-        <p class="stat" style="margin:0">Prompt: <strong>"What is the capital of France?"</strong> Choose a model:</p>
-        <div class="demo-row" role="group" aria-label="Choose a model">
-          <button class="btn secondary" type="button" data-stage="0">Base model</button>
-          <button class="btn secondary" type="button" data-stage="1">After SFT</button>
-          <button class="btn secondary" type="button" data-stage="2">After preference tuning</button>
-        </div>
-        <pre class="output" id="stage-output" aria-live="polite"></pre>
-        <p class="stat" id="stage-note"></p>
-      </div>
-      </details>
+      <p>The result is a <strong>base model</strong>. It knows a lot about language and the world, but it only <em>continues text</em>. It does not know that it should answer you. Ask a base model "What is the capital of France?" and it may continue with more questions, like a quiz list, instead of answering.</p>
       </section>
       <section class="chapter" id="section-3">
       <h2>3. SFT: learn to follow instructions</h2>
       <p><strong>Supervised fine-tuning (SFT)</strong> trains the base model on examples of good conversations. Each example has an instruction and a good answer, often written or checked by people:</p>
-      <pre class="output">&lt;user&gt; Summarize this email in one sentence: ...
+      <pre class="output" data-lang="text">&lt;user&gt; Summarize this email in one sentence: ...
 &lt;assistant&gt; The meeting moved to Friday at 3 pm.</pre>
       <p>The task is still next-token prediction, but now only on the assistant's part. The loss is usually computed only on the answer tokens, not on the user's tokens. SFT data is much smaller than pretraining data (often thousands to a few million examples), but quality matters a lot.</p>
       <p>The special markers like <code>&lt;user&gt;</code> and <code>&lt;assistant&gt;</code> are called the <strong>chat template</strong>. Each model family has its own template. If you use the wrong one, the model behaves badly.</p>
@@ -142,19 +124,7 @@ references:
       <p>DPO (2023) gets a similar result with a much simpler method. It skips the reward model and the RL loop. It trains directly on pairs of (<em>chosen</em> answer, <em>rejected</em> answer) with a simple loss: make the chosen answer more likely and the rejected answer less likely, compared with a frozen copy of the SFT model (the <em>reference model</em>).</p>
       <p>The loss for one pair is:</p>
       <p class="note" style="text-align:center"><code>loss = −log σ( β × (Δ<sub>chosen</sub> − Δ<sub>rejected</sub>) )</code></p>
-      <p>Here Δ is how much the model's log-probability of an answer went up compared with the reference model, σ is the sigmoid function, and β controls how far the model may move from the reference. Play with the numbers:</p>
-      <details class="lab">
-        <summary>Interactive lab — DPO loss calculator</summary>
-      <div class="demo" id="dpo-demo">
-        <div class="calc-grid">
-          <label>Δ chosen: <output id="dpo-c-out"></output><input type="range" id="dpo-c" min="-5" max="5" step="0.5" value="0" /></label>
-          <label>Δ rejected: <output id="dpo-r-out"></output><input type="range" id="dpo-r" min="-5" max="5" step="0.5" value="0" /></label>
-          <label>β: <output id="dpo-b-out"></output><input type="range" id="dpo-b" min="0.05" max="1" step="0.05" value="0.1" /></label>
-        </div>
-        <p class="result" id="dpo-result" aria-live="polite"></p>
-        <p class="stat" id="dpo-hint"></p>
-      </div>
-      </details>
+      <p>Here Δ is how much the model's log-probability of an answer went up compared with the reference model, σ is the sigmoid function, and β controls how far the model may move from the reference.</p>
       <h3>Other methods you will see</h3>
       <ul>
         <li><strong>RLAIF / Constitutional AI:</strong> an AI model, guided by written rules, makes the preference choices instead of people.</li>
@@ -183,46 +153,3 @@ references:
         <li><strong>DPO</strong> learns directly from chosen/rejected pairs, with no reward model and no RL loop.</li>
       </ul>
       </section>
-<script>
-// ---- Demo 1: same prompt, three models (pre-written examples) ----
-const stageOutputs = [
-  {
-    text: "What is the capital of Germany?\nWhat is the capital of Italy?\nWhat is the capital of Spain?\n...",
-    note: "The base model continues the text. On the web, a question like this is often part of a quiz list, so it writes more questions.",
-  },
-  {
-    text: "The capital of France is Paris.",
-    note: "After SFT, the model knows it should answer the user. The answer is correct but very short.",
-  },
-  {
-    text: "The capital of France is Paris. It is also the country's largest city, known for the Eiffel Tower and the Louvre museum.",
-    note: "After preference tuning, the model gives the kind of answer people rated higher: correct, clear and a bit more helpful.",
-  },
-];
-const stageButtons = document.querySelectorAll("[data-stage]");
-function showStage(i) {
-  document.getElementById("stage-output").textContent = stageOutputs[i].text;
-  document.getElementById("stage-note").textContent = stageOutputs[i].note + " (These are example outputs written for this lesson, not from a real model.)";
-  stageButtons.forEach((b, j) => {
-    b.classList.toggle("secondary", j !== i);
-    b.setAttribute("aria-pressed", j === i);
-  });
-}
-stageButtons.forEach((b) => b.addEventListener("click", () => showStage(Number(b.dataset.stage))));
-showStage(0);
-// ---- Demo 2: DPO loss calculator ----
-const dpo = ["c", "r", "b"].map((k) => document.getElementById(`dpo-${k}`));
-function renderDpo() {
-  const [c, r, b] = dpo.map((el) => Number(el.value));
-  dpo.forEach((el) => (document.getElementById(`${el.id}-out`).textContent = el.value));
-  const margin = b * (c - r);
-  const loss = Math.log1p(Math.exp(-margin)); // = -log(sigmoid(margin))
-  document.getElementById("dpo-result").textContent = `margin = ${margin.toFixed(2)} → loss = ${loss.toFixed(3)}`;
-  document.getElementById("dpo-hint").textContent =
-    c > r ? "The chosen answer gained more than the rejected one, so the loss is below log 2 ≈ 0.693. Good direction."
-    : c < r ? "The rejected answer gained more than the chosen one. The loss is high, so training will push the other way."
-    : "No difference yet: the loss is log 2 ≈ 0.693, the starting point.";
-}
-dpo.forEach((el) => el.addEventListener("input", renderDpo));
-renderDpo();
-</script>

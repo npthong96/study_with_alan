@@ -54,11 +54,6 @@ quiz:
       - "2.0"
     answer: 0
     explanation: "For extraction and structured output you want the most likely, consistent answer, so start with temperature 0."
-references:
-  - "Holtzman et al. (2019). <a href=\"https://arxiv.org/abs/1904.09751\">The Curious Case of Neural Text Degeneration</a>. Introduces top-p (nucleus) sampling."
-  - "Fan, Lewis &amp; Dauphin (2018). <a href=\"https://arxiv.org/abs/1805.04833\">Hierarchical Neural Story Generation</a>. Uses top-k sampling."
-  - "Nguyen et al. (2024). <a href=\"https://arxiv.org/abs/2407.01082\">Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs</a>."
-  - "von Platen (2020). <a href=\"https://huggingface.co/blog/how-to-generate\">How to generate text: using different decoding methods</a>. Hugging Face blog."
 ---
 
 <section class="chapter" id="section-1">
@@ -93,23 +88,6 @@ references:
   <li><strong>Top-k:</strong> keep only the <em>k</em> most likely tokens, set the rest to 0, and renormalize. Simple, but a fixed <em>k</em> is too small when many words fit, and too big when only one word fits.</li>
   <li><strong>Top-p</strong> (also called <em>nucleus sampling</em>): keep the smallest group of top tokens whose probabilities add up to at least <em>p</em> (for example 0.9). When the model is sure, this group is small; when it is unsure, the group is large. This adapts to the situation.</li>
 </ul>
-<p>Try all three settings below. The bars show the final probabilities after temperature, top-k and top-p. Grey bars are cut off.</p>
-<details class="lab">
-  <summary>Interactive lab — sampling playground</summary>
-<div class="demo" id="samp-demo">
-  <p>Context: <strong>"The cat sat on the …"</strong> (example logits, not from a real model)</p>
-  <div class="calc-grid">
-    <label>Temperature: <output id="s-t-out"></output><input type="range" id="s-t" min="0" max="2" step="0.05" value="1" /></label>
-    <label>Top-k: <output id="s-k-out"></output><input type="range" id="s-k" min="1" max="8" step="1" value="8" /></label>
-    <label>Top-p: <output id="s-p-out"></output><input type="range" id="s-p" min="0.05" max="1" step="0.05" value="1" /></label>
-  </div>
-  <div class="bars" id="s-bars"></div>
-  <div class="demo-row">
-    <button class="btn" type="button" id="s-sample">Sample 50 times</button>
-    <span class="stat" id="s-info" aria-live="polite"></span>
-  </div>
-</div>
-</details>
 <h3>Other settings you will see</h3>
 <ul>
   <li><strong>Min-p:</strong> keep tokens whose probability is at least a fraction of the top token's probability. It is a newer alternative to top-p, available in tools like llama.cpp and vLLM.</li>
@@ -140,62 +118,3 @@ references:
   <li>Use low temperature for facts and structure, higher for creative work.</li>
 </ul>
 </section>
-<script>
-// ---- Sampling playground ----
-const words = ["mat", "floor", "sofa", "bed", "roof", "table", "moon", "banana"];
-const logits = [3.2, 2.6, 2.2, 1.8, 1.0, 0.8, -0.5, -1.5];
-const tIn = document.getElementById("s-t"), kIn = document.getElementById("s-k"), pIn = document.getElementById("s-p");
-let counts = null;
-function probabilities() {
-  const T = Number(tIn.value), k = Number(kIn.value), p = Number(pIn.value);
-  let probs;
-  if (T === 0) {
-    probs = logits.map((_, i) => (i === 0 ? 1 : 0)); // greedy
-  } else {
-    const scaled = logits.map((l) => l / T);
-    const max = Math.max(...scaled);
-    const exps = scaled.map((s) => Math.exp(s - max));
-    const sum = exps.reduce((a, b) => a + b, 0);
-    probs = exps.map((e) => e / sum);
-  }
-  // logits are already sorted from high to low, so index = rank
-  const kept = probs.map((_, i) => i < k);
-  let cum = 0;
-  probs.forEach((pr, i) => {
-    if (cum >= p - 1e-9) kept[i] = false;
-    cum += pr;
-  });
-  const keptSum = probs.reduce((a, pr, i) => a + (kept[i] ? pr : 0), 0);
-  return { before: probs, after: probs.map((pr, i) => (kept[i] ? pr / keptSum : 0)), kept };
-}
-function render() {
-  document.getElementById("s-t-out").textContent = Number(tIn.value) === 0 ? "0 (greedy)" : tIn.value;
-  document.getElementById("s-k-out").textContent = kIn.value;
-  document.getElementById("s-p-out").textContent = pIn.value;
-  const { after, kept } = probabilities();
-  document.getElementById("s-bars").innerHTML = words.map((w, i) => `
-    <div class="bar-row${kept[i] ? "" : " cut"}">
-      <span class="bar-label">${w}</span>
-      <span class="bar-track"><span class="bar-fill" style="width:${(after[i] * 100).toFixed(1)}%"></span></span>
-      <span class="bar-value">${(after[i] * 100).toFixed(1)}%${counts ? ` · ${counts[i]}×` : ""}</span>
-    </div>`).join("");
-  const n = kept.filter(Boolean).length;
-  if (!counts) document.getElementById("s-info").textContent = `${n} token${n === 1 ? "" : "s"} can be chosen.`;
-}
-document.getElementById("s-sample").addEventListener("click", () => {
-  const { after } = probabilities();
-  counts = words.map(() => 0);
-  for (let s = 0; s < 50; s++) {
-    let r = Math.random(), pick = 0;
-    for (let i = 0; i < after.length; i++) {
-      if (after[i] > 0) { pick = i; if (r < after[i]) break; r -= after[i]; }
-    }
-    counts[pick]++;
-  }
-  const picks = words.map((w, i) => [w, counts[i]]).filter(([, c]) => c > 0).map(([w, c]) => `${w} ${c}`).join(", ");
-  document.getElementById("s-info").textContent = `50 samples: ${picks}`;
-  render();
-});
-[tIn, kIn, pIn].forEach((el) => el.addEventListener("input", () => { counts = null; render(); }));
-render();
-</script>

@@ -1,0 +1,12 @@
+---
+// The page label badge, e.g. "LLM Basics - 4": green for theory (lessons),
+// amber for hands-on pages (setup guides, practices, big exercises).
+import { lessonLabel, type Lesson } from "../lib/site";
+
+interface Props {
+  lesson: Lesson;
+}
+const { lesson } = Astro.props;
+const type = lesson.data.kind === "lesson" ? "theory" : "hands-on";
+---
+<span class={`title-num ${type}`}>{lessonLabel(lesson)}</span>

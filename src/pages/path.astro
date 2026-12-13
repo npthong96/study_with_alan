@@ -1,0 +1,24 @@
+---
+// The AI agent path: every page in the order to study it, setup guides mixed in.
+import LessonLabel from "../components/LessonLabel.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getPath, lessonUrl } from "../lib/site";
+
+const intro = "Every page on this site, in the order to study it. Theory and hands-on setup take turns. Start at the top and go down.";
+const lessons = await getPath();
+---
+<BaseLayout title="AI Agent Path" description={intro}>
+  <div class="home">
+    <header class="page-head">
+      <h1>AI Agent Path</h1>
+      <p>{intro}</p>
+    </header>
+    <ol class="path-list">
+      {lessons.map((l) => (
+        <li>
+          <a href={lessonUrl(l)}><LessonLabel lesson={l} /> {l.data.title}</a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</BaseLayout>

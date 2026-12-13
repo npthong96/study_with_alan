@@ -59,6 +59,31 @@ export async function getKindByTopic(kinds: Kind[]): Promise<{ topic: string; le
   return [...map].map(([topic, lessons]) => ({ topic, lessons }));
 }
 
+// Topic order for the AI agent path. Topics not listed here come last, by name.
+const PATH_TOPICS = ["LLM Basics", "LLM in Practice"];
+// Setup guides are mixed into the path: each one comes right after the page named here,
+// so theory and hands-on work take turns. A guide not listed here goes at the start.
+const PATH_GUIDE_AFTER: Record<string, string> = {
+  "setup-openai-api": "decoder-only-transformers", // first real API call early
+  "setup-ollama": "context-window-kv-cache", // the guide fixes Ollama's context length
+};
+const topicRank = (topic: string) => {
+  const i = PATH_TOPICS.indexOf(topic);
+  return i === -1 ? PATH_TOPICS.length : i;
+};
+
+/** Every page in one study order: topics in PATH_TOPICS order, setup guides mixed in. */
+export async function getPath(): Promise<Lesson[]> {
+  const all = await getCollection("lessons");
+  const guides = all.filter((l) => l.data.kind === "guide").sort(learningOrder);
+  const main = all
+    .filter((l) => l.data.kind !== "guide")
+    .sort((a, b) => topicRank(a.data.topic) - topicRank(b.data.topic) || a.data.topic.localeCompare(b.data.topic) || learningOrder(a, b));
+  const path = guides.filter((g) => !main.some((l) => l.id === PATH_GUIDE_AFTER[g.id]));
+  for (const l of main) path.push(l, ...guides.filter((g) => PATH_GUIDE_AFTER[g.id] === l.id));
+  return path;
+}
+
 /** Every tag with its lessons, sorted by name. */
 export async function getTags(): Promise<{ name: string; slug: string; lessons: Lesson[] }[]> {
   const map = new Map<string, Lesson[]>();

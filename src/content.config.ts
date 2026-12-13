@@ -30,7 +30,7 @@ const lessons = defineCollection({
       intro: z.string(), // first paragraph (HTML allowed)
       objectives: z.array(z.string()).default([]),
       quiz: z.array(quizQuestion).max(5).default([]), // every lesson needs 3–5 questions
-      references: z.array(z.string()).default([]), // HTML allowed
+      // No references field: pages never include a references list (Alan's rule).
     })
     .refine((d) => d.kind !== "lesson" || d.quiz.length >= 3, {
       message: "Every lesson needs a quiz with 3–5 questions.",

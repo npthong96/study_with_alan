@@ -54,12 +54,6 @@ quiz:
       - "GGUF"
     answer: 1
     explanation: "vLLM is built for high throughput with continuous batching and PagedAttention."
-references:
-  - "Kwon et al. (2023). <a href=\"https://arxiv.org/abs/2309.06180\">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>. The vLLM paper."
-  - "Yu et al. (2022). <a href=\"https://www.usenix.org/conference/osdi22/presentation/yu\">Orca: A Distributed Serving System for Transformer-Based Generative Models</a>. Iteration-level (continuous) batching."
-  - "Leviathan, Kalman &amp; Matias (2023). <a href=\"https://arxiv.org/abs/2211.17192\">Fast Inference from Transformers via Speculative Decoding</a>."
-  - "Zheng et al. (2023). <a href=\"https://arxiv.org/abs/2312.07104\">SGLang: Efficient Execution of Structured Language Model Programs</a>."
-  - "<a href=\"https://docs.vllm.ai\">vLLM documentation</a>."
 ---
 
       <section class="chapter" id="section-1">
@@ -73,20 +67,6 @@ references:
         <li><strong>Static batching:</strong> collect a group of requests, run them together until <em>all</em> are finished, then start the next group. Short answers finish early, and their slot stays empty while the longest answer finishes.</li>
         <li><strong>Continuous batching</strong> (also called in-flight or iteration-level batching): after every token step, finished requests leave and waiting requests join right away. Slots are almost never empty.</li>
       </ul>
-      <p>The lab runs 8 requests of different lengths on a GPU with 4 slots. Each cell is one token step for one slot.</p>
-      <details class="lab">
-        <summary>Interactive lab — static vs. continuous batching</summary>
-      <div class="demo" id="batch-demo">
-        <div class="demo-row" role="group" aria-label="Batching mode">
-          <button class="btn" type="button" data-mode="static">Static batching</button>
-          <button class="btn secondary" type="button" data-mode="continuous">Continuous batching</button>
-          <button class="btn secondary" type="button" id="b-shuffle">New random lengths</button>
-        </div>
-        <div class="timeline" id="b-grid" aria-label="Timeline of GPU slots"></div>
-        <p class="result" id="b-result" aria-live="polite"></p>
-        <p class="stat" id="b-legend"></p>
-      </div>
-      </details>
       </section>
       <section class="chapter" id="section-3">
       <h2>3. Other key ideas</h2>
@@ -101,14 +81,14 @@ references:
       </section>
       <section class="chapter" id="section-4">
       <h2>4. Starting vLLM</h2>
-<pre class="output"><code>pip install vllm
+<pre class="output" data-lang="bash"><code>pip install vllm
 <span></span>
 # OpenAI-compatible server on port 8000
 vllm serve Qwen/Qwen2.5-7B-Instruct --max-model-len 8192 --gpu-memory-utilization 0.90
 <span></span>
 # a bigger model split over 2 GPUs
 vllm serve Qwen/Qwen2.5-32B-Instruct-AWQ --tensor-parallel-size 2</code></pre>
-<pre class="output"><code>from openai import OpenAI
+<pre class="output" data-lang="python"><code>from openai import OpenAI
 <span></span>
 client = OpenAI(base_url="http://localhost:8000/v1", api_key="none")
 reply = client.chat.completions.create(
@@ -139,55 +119,3 @@ print(reply.choices[0].message.content)</code></pre>
         <li><code>vllm serve &lt;model&gt;</code> gives you an OpenAI-compatible server.</li>
       </ul>
       </section>
-<script>
-// ---- Batching simulator ----
-const SLOTS = 4;
-let lengths = [8, 3, 5, 2, 7, 4, 6, 3];
-let mode = "static";
-const colors = ["#164e43", "#b45309", "#1d4ed8", "#7c3aed", "#be123c", "#0f766e", "#a16207", "#4d7c0f"];
-function simulate() {
-  const grid = Array.from({ length: SLOTS }, () => []); // grid[slot][step] = request index or null
-  if (mode === "static") {
-    for (let start = 0; start < lengths.length; start += SLOTS) {
-      const group = lengths.slice(start, start + SLOTS);
-      const steps = Math.max(...group);
-      for (let s = 0; s < SLOTS; s++)
-        for (let t = 0; t < steps; t++) grid[s].push(t < (group[s] || 0) ? start + s : null);
-    }
-  } else {
-    const queue = lengths.map((len, i) => ({ i, left: len }));
-    const active = Array(SLOTS).fill(null);
-    while (queue.length || active.some(Boolean)) {
-      for (let s = 0; s < SLOTS; s++) if (!active[s] && queue.length) active[s] = queue.shift();
-      for (let s = 0; s < SLOTS; s++) {
-        if (active[s]) { grid[s].push(active[s].i); if (--active[s].left === 0) active[s] = null; }
-        else grid[s].push(null);
-      }
-    }
-  }
-  return grid;
-}
-function render() {
-  const grid = simulate();
-  const steps = grid[0].length;
-  const used = lengths.reduce((a, b) => a + b, 0);
-  document.getElementById("b-grid").innerHTML = grid.map((row, s) =>
-    `<div class="tl-row"><span class="tl-label">slot ${s + 1}</span>${row.map((r) =>
-      r === null ? `<span class="tl-cell empty" title="idle"></span>`
-                 : `<span class="tl-cell" style="background:${colors[r]}" title="request ${r + 1}"></span>`).join("")}</div>`).join("");
-  document.getElementById("b-result").textContent =
-    `${mode === "static" ? "Static" : "Continuous"}: all 8 requests done after ${steps} steps · GPU slots busy ${Math.round((used / (steps * SLOTS)) * 100)}% of the time`;
-  document.getElementById("b-legend").textContent =
-    `Request lengths (tokens): ${lengths.map((l, i) => `#${i + 1}=${l}`).join(", ")}. Empty cells are idle slots.`;
-  document.querySelectorAll("[data-mode]").forEach((b) => {
-    b.classList.toggle("secondary", b.dataset.mode !== mode);
-    b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
-  });
-}
-document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; render(); }));
-document.getElementById("b-shuffle").addEventListener("click", () => {
-  lengths = lengths.map(() => 1 + Math.floor(Math.random() * 9));
-  render();
-});
-render();
-</script>

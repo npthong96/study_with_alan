@@ -54,11 +54,6 @@ quiz:
       - "Pydantic cannot read text"
     answer: 1
     explanation: "Clean cheap, predictable problems in code. Spend retries only on errors that need the model to think again."
-references:
-  - "Pydantic. <a href=\"https://docs.pydantic.dev/latest/concepts/models/\">Models</a> and <a href=\"https://docs.pydantic.dev/latest/concepts/validators/\">Validators</a>."
-  - "Pydantic. <a href=\"https://docs.pydantic.dev/latest/concepts/json_schema/\">JSON Schema</a>. How model_json_schema() builds a schema from a class."
-  - "Instructor. <a href=\"https://python.useinstructor.com/\">Instructor documentation</a>. Structured outputs with Pydantic and automatic retries."
-  - "OpenAI. <a href=\"https://platform.openai.com/docs/guides/structured-outputs\">Structured Outputs guide</a>. Supported schema features and refusals."
 ---
 
       <section class="chapter" id="section-1">
@@ -76,7 +71,7 @@ references:
       <h2>2. Pydantic in a nutshell</h2>
       <p class="note"><strong>Libraries in this lesson:</strong> <code>pydantic</code> v2 (<code>pip install pydantic</code>): <code>BaseModel</code>, <code>Field</code>, <code>ValidationError</code>, <code>model_validate_json()</code>, <code>model_json_schema()</code>, <code>field_validator</code> and <code>model_validator</code>. At the end: <code>instructor</code> (optional).</p>
       <p>You describe your data as a Python class with type hints. Pydantic then checks any input against it and gives clear error messages.</p>
-<pre class="output"><code>from typing import Literal, Optional
+<pre class="output" data-lang="python"><code>from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 <span></span>
 class Ticket(BaseModel):
@@ -92,7 +87,7 @@ try:
     ticket = Ticket.model_validate_json(raw)   # parse + validate in one step
 except ValidationError as e:
     print(e)</code></pre>
-<pre class="output"><code>1 validation error for Ticket
+<pre class="output" data-lang="text"><code>1 validation error for Ticket
 priority
   Input should be 'low', 'normal' or 'high' [type=literal_error, input_value='urgent', input_type=str]</code></pre>
       <p>Good things to notice:</p>
@@ -103,7 +98,7 @@ priority
       </ul>
       <h3>One class, two jobs</h3>
       <p>The same class can produce the JSON schema for the API, so you never write the schema by hand again:</p>
-<pre class="output"><code>def schema_format(model_cls):
+<pre class="output" data-lang="python"><code>def schema_format(model_cls):
     """Turn a Pydantic class into an OpenAI-style response_format."""
     return {
         "type": "json_schema",
@@ -118,7 +113,7 @@ priority
       <section class="chapter" id="section-3">
       <h2>3. Rules beyond types</h2>
       <p>Types are only the first layer. Real data has <strong>business rules</strong>. Pydantic lets you add them next to the fields:</p>
-<pre class="output"><code>from datetime import date
+<pre class="output" data-lang="python"><code>from datetime import date
 from pydantic import field_validator, model_validator
 <span></span>
 class LineItem(BaseModel):
@@ -156,7 +151,7 @@ class Invoice(BaseModel):
       <section class="chapter" id="section-4">
       <h2>4. The retry loop</h2>
       <p>When validation fails, the cheapest fix is often to show the model its answer and the error, and ask again. The model reads the error like a person would and corrects the field.</p>
-<pre class="output"><code>from pydantic import BaseModel, ValidationError
+<pre class="output" data-lang="python"><code>from pydantic import BaseModel, ValidationError
 <span></span>
 def clean(raw: str) -&gt; str:
     """Fix cheap problems in code instead of paying for a retry."""
@@ -195,26 +190,10 @@ invoice = ask_structured(Invoice, [
     {"role": "user", "content": text},
 ])
 print(invoice.total)   # 120000.0</code></pre>
-      <p>The lab plays this loop step by step with example outputs. Change the number of retries to see the loop give up.</p>
-      <details class="lab">
-        <summary>Interactive lab — the retry loop, step by step</summary>
-      <div class="demo" id="rt-demo">
-        <div class="demo-row">
-          <label for="rt-max">max_retries:</label>
-          <select id="rt-max"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option></select>
-          <button class="btn" type="button" id="rt-next">Next step</button>
-          <button class="btn secondary" type="button" id="rt-reset">Reset</button>
-        </div>
-        <ol class="think-steps" id="rt-log" aria-live="polite"></ol>
-        <p class="demo-head">Messages sent on the next call</p>
-        <div class="output" id="rt-msgs"></div>
-        <p class="stat" id="rt-cost"></p>
-      </div>
-      </details>
       <h3>Good habits for retries</h3>
       <ul>
         <li><strong>Keep the limit small</strong> (1–2). If the model fails three times, the problem is usually your prompt, schema or model choice.</li>
-        <li><strong>Every retry costs a full call</strong>, and the input grows each time. Watch the token count in the lab.</li>
+        <li><strong>Every retry costs a full call</strong>, and the input grows each time.</li>
         <li><strong>Log every failure</strong> with the input. Failures are the best test cases for improving your prompt.</li>
         <li><strong>Do not retry</strong> on <code>finish_reason == "length"</code>, on refusals, or on network errors (those need a normal retry with backoff, not an error message).</li>
       </ul>
@@ -222,7 +201,7 @@ print(invoice.total)   # 120000.0</code></pre>
       <section class="chapter" id="section-5">
       <h2>5. Libraries that do this for you</h2>
       <p>Once you understand the loop, you can use a library that packs it into one call. The most popular one is <strong>instructor</strong>:</p>
-<pre class="output"><code># pip install instructor
+<pre class="output" data-lang="python"><code># pip install instructor
 import instructor
 <span></span>
 iclient = instructor.from_openai(client, mode=instructor.Mode.JSON)  # same client as before
@@ -254,99 +233,3 @@ print(invoice.items[0].name)     # a real Invoice object, already validated</cod
         <li>A small <strong>retry loop</strong> that sends the error back fixes most mistakes. Fix cheap problems in code, and do not retry on cut-offs.</li>
       </ul>
       </section>
-<script>
-// ---- Retry loop stepper (pre-written example outputs) ----
-const rtInput = "Receipt INV-07, 30/11/2026. 2 x Coffee 45.000đ, 1 x Cake 30.000đ. Total: 120.000đ";
-const rtItems = '"items": [{"name": "Coffee", "quantity": 2, "unit_price": 45000}, {"name": "Cake", "quantity": 1, "unit_price": 30000}]';
-const rtAttempts = [
-  {
-    raw: '```json\n{"invoice_no": "INV-07", "issue_date": "2026-11-30", "currency": "VND", ' + rtItems + ', "total": "120.000 VND"}\n```',
-    note: "clean() removes the ```json fence for free. Then Pydantic checks the fields.",
-    error: "1 validation error for Invoice\ntotal\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='120.000 VND', input_type=str]",
-    tokens: 60,
-  },
-  {
-    raw: '{"invoice_no": "INV-07", "issue_date": "2026-11-30", "currency": "VND", ' + rtItems + ', "total": 12000}',
-    note: "The type is fixed, but the model dropped a zero. Types pass; the model_validator runs.",
-    error: "1 validation error for Invoice\n  Value error, total is 12000.0 but the items add up to 120000.0 [type=value_error]",
-    tokens: 55,
-  },
-  {
-    raw: '{"invoice_no": "INV-07", "issue_date": "2026-11-30", "currency": "VND", ' + rtItems + ', "total": 120000}',
-    note: "All fields and rules pass.",
-    error: null,
-    tokens: 55,
-  },
-];
-const RT_BASE_TOKENS = 70; // system prompt + receipt text (rough example)
-const RT_ERROR_TOKENS = 45; // one error message (rough example)
-const rtLog = document.getElementById("rt-log");
-const rtMsgs = document.getElementById("rt-msgs");
-const rtCost = document.getElementById("rt-cost");
-const rtNext = document.getElementById("rt-next");
-const rtMax = document.getElementById("rt-max");
-const rtEsc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-let rtEvents = [], rtStep = 0, rtMessages = [], rtSent = 0;
-function rtBuild() {
-  const max = Number(rtMax.value);
-  rtEvents = [];
-  for (let i = 0; i < rtAttempts.length; i++) {
-    const a = rtAttempts[i];
-    rtEvents.push({ kind: "call", i });
-    rtEvents.push({ kind: "check", i });
-    if (!a.error) { rtEvents.push({ kind: "done", i }); break; }
-    if (i < max) rtEvents.push({ kind: "append", i });
-    else { rtEvents.push({ kind: "fail", i }); break; }
-  }
-}
-function rtTokens() {
-  return RT_BASE_TOKENS + rtMessages.slice(2).reduce((s, m) => s + m.tokens, 0);
-}
-function rtRenderMsgs() {
-  rtMsgs.innerHTML = rtMessages.map((m) => `<strong>${m.role}:</strong> ${rtEsc(m.content)}`).join("\n\n");
-  rtCost.textContent = `Input tokens on the next call: about ${rtTokens()} · tokens sent so far: about ${rtSent}`;
-}
-function rtReset() {
-  rtBuild();
-  rtStep = 0;
-  rtSent = 0;
-  rtMessages = [
-    { role: "system", content: "Extract the invoice. Dates as YYYY-MM-DD, money as numbers.", tokens: 0 },
-    { role: "user", content: rtInput, tokens: 0 },
-  ];
-  rtLog.innerHTML = "";
-  rtNext.disabled = false;
-  rtRenderMsgs();
-}
-function rtAdd(html, cls = "") {
-  const li = document.createElement("li");
-  if (cls) li.className = cls;
-  li.innerHTML = html;
-  rtLog.append(li);
-}
-rtNext.addEventListener("click", () => {
-  const ev = rtEvents[rtStep++];
-  if (!ev) return;
-  const a = rtAttempts[ev.i];
-  if (ev.kind === "call") {
-    rtSent += rtTokens();
-    rtAdd(`<strong>Attempt ${ev.i + 1}:</strong> call the model. It returns:<br><code>${rtEsc(a.raw)}</code>`);
-  } else if (ev.kind === "check") {
-    if (a.error) rtAdd(`${rtEsc(a.note)}<br><span class="bad">✗ ValidationError:</span><br><code>${rtEsc(a.error).replace(/\n/g, "<br>")}</code>`);
-    else rtAdd(`${rtEsc(a.note)} <span class="ok">✓ valid</span>`);
-  } else if (ev.kind === "append") {
-    rtMessages.push({ role: "assistant", content: a.raw, tokens: a.tokens });
-    rtMessages.push({ role: "user", content: `Your JSON has errors:\n${a.error}\nFix them and return the corrected JSON only.`, tokens: RT_ERROR_TOKENS });
-    rtAdd("Add the bad answer and the error to the messages, then try again.");
-  } else if (ev.kind === "done") {
-    rtAdd(`Return the Invoice object after ${ev.i + 1} call(s). total = 120000.0`, "final");
-  } else if (ev.kind === "fail") {
-    rtAdd(`max_retries reached: raise ValueError after ${ev.i + 1} call(s). Log the input as a test case.`, "final");
-  }
-  rtRenderMsgs();
-  if (rtStep >= rtEvents.length) rtNext.disabled = true;
-});
-document.getElementById("rt-reset").addEventListener("click", rtReset);
-rtMax.addEventListener("change", rtReset);
-rtReset();
-</script>

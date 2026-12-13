@@ -1,6 +1,7 @@
 ---
+import LessonLabel from "../components/LessonLabel.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { formatDate, getLessons, lessonLabel, lessonUrl } from "../lib/site";
+import { formatDate, getLessons, lessonUrl } from "../lib/site";
 
 const lessons = await getLessons();
 // Group by month, newest first: "2026-12" -> lessons
@@ -25,7 +26,7 @@ const monthName = (key: string) =>
           {list.map((l) => (
             <li>
               <time datetime={formatDate(l.data.date)}>{formatDate(l.data.date)}</time>
-              <a href={lessonUrl(l)}><span class="title-num">{lessonLabel(l)}</span> {l.data.title}</a>
+              <a href={lessonUrl(l)}><LessonLabel lesson={l} /> {l.data.title}</a>
             </li>
           ))}
         </ul>

@@ -1,4 +1,5 @@
 ---
+import LessonLabel from "../../components/LessonLabel.astro";
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Quiz from "../../components/Quiz.astro";
@@ -27,7 +28,7 @@ const label = lessonLabel(lesson);
   <article class="lesson">
     <span class="tag">{data.topic}</span>
     <span class="meta">· <time datetime={formatDate(data.date)}>{formatDate(data.date)}</time> · {data.readingTime} min read</span>
-    <h1><span class="title-num">{label}</span> {data.title}</h1>
+    <h1><LessonLabel lesson={lesson} /> {data.title}</h1>
     <p class="excerpt" set:html={data.intro} />
 
     {data.objectives.length > 0 && (
@@ -52,13 +53,6 @@ const label = lessonLabel(lesson);
       <section class="chapter" id="quiz-section">
         <h2>Quiz</h2>
         <Quiz questions={data.quiz} />
-      </section>
-    )}
-
-    {data.references.length > 0 && (
-      <section class="chapter" id="references">
-        <h2>References</h2>
-        <ul>{data.references.map((r) => <li set:html={r} />)}</ul>
       </section>
     )}
 

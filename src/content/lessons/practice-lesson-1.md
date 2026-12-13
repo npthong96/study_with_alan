@@ -26,7 +26,7 @@ objectives:
 </ol>
 <p><strong>Libraries:</strong> <code>pip install tiktoken transformers torch</code>. The models used here are small and free to download from Hugging Face. A GPU helps but is not needed for parts 1 and 2.</p>
 <p>Write 10 pairs of Vietnamese sentences and their English translations: short and long, everyday and technical, with and without numbers. Here are three to start:</p>
-<pre class="output"><code>PAIRS = [
+<pre class="output" data-lang="python"><code>PAIRS = [
     ("Hôm nay trời mưa rất to.", "It is raining very hard today."),
     ("Tôi muốn đặt một bàn cho bốn người lúc bảy giờ tối.", "I want to book a table for four people at seven p.m."),
     ("Giao hàng nhanh nhưng sản phẩm bị trầy xước.", "Delivery was fast but the product was scratched."),
@@ -75,7 +75,7 @@ objectives:
 <p>Try it yourself first. Open this only if you get stuck.</p>
 <details class="lab">
   <summary>Show a solution sketch</summary>
-<pre class="output"><code>import tiktoken
+<pre class="output" data-lang="python"><code>import tiktoken
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 <span></span>

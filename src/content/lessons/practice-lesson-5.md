@@ -20,7 +20,7 @@ objectives:
       <section class="chapter" id="section-1">
       <h2>1. The task</h2>
       <p>Extract each receipt into one record with: <strong>store</strong>, <strong>date</strong> (YYYY-MM-DD or null), <strong>currency</strong>, <strong>items</strong> (name, quantity, unit price), <strong>adjustments</strong> (tax, shipping, discount; discounts are negative) and <strong>total</strong>. The rule: the items plus the adjustments must equal the total.</p>
-<pre class="output"><code>RECEIPTS = [
+<pre class="output" data-lang="python"><code>RECEIPTS = [
     "HÓA ĐƠN BÁN LẺ - Quán Cà Phê Gió\nNgày: 05/12/2026\n2 x Bạc xỉu 35.000\n"
     "1 x Bánh mì trứng 25.000\nTổng cộng: 95.000đ",
 <span></span>
@@ -36,7 +36,7 @@ objectives:
     "Cảm ơn quý khách! Nhà sách Ánh Dương. 1 x Sổ tay A5 45.000; 2 x Bút bi 7.000. Tổng: 59.000đ",
 ]</code></pre>
       <p>The correct answers (the gold set):</p>
-<pre class="output"><code>GOLD = [
+<pre class="output" data-lang="python"><code>GOLD = [
     {"store": "Quán Cà Phê Gió", "date": "2026-12-05", "currency": "VND", "total": 95000,
      "items": [["Bạc xỉu", 2, 35000], ["Bánh mì trứng", 1, 25000]], "adjustments": []},
     {"store": "Sunny Mart", "date": "2026-12-01", "currency": "VND", "total": 144720,
@@ -85,7 +85,7 @@ objectives:
       <p>Try it yourself first. Open this only if you get stuck.</p>
       <details class="lab">
         <summary>Show a solution sketch</summary>
-<pre class="output"><code>from typing import Literal, Optional
+<pre class="output" data-lang="python"><code>from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 <span></span>
 class Item(BaseModel):

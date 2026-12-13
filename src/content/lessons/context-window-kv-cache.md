@@ -54,12 +54,6 @@ quiz:
       - "Use a bigger model"
     answer: 1
     explanation: "Prompt caching reuses the work for a repeated prompt prefix, so it is cheaper and faster."
-references:
-  - "Pope et al. (2022). <a href=\"https://arxiv.org/abs/2211.05102\">Efficiently Scaling Transformer Inference</a>. Prefill, decode and KV cache costs in detail."
-  - "Ainslie et al. (2023). <a href=\"https://arxiv.org/abs/2305.13245\">GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</a>."
-  - "Kwon et al. (2023). <a href=\"https://arxiv.org/abs/2309.06180\">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>. The vLLM paper."
-  - "Liu et al. (2023). <a href=\"https://arxiv.org/abs/2307.03172\">Lost in the Middle: How Language Models Use Long Contexts</a>."
-  - "Dao et al. (2022). <a href=\"https://arxiv.org/abs/2205.14135\">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a>."
 ---
 
 <section class="chapter" id="section-1">
@@ -111,50 +105,18 @@ references:
   </svg>
   <figcaption>Figure 1. The KV cache saves the keys and values of earlier tokens.</figcaption>
 </figure>
-<p>How much work does the cache save? Change the numbers to compare. The count is "token positions processed in all steps together".</p>
-<details class="lab">
-  <summary>Interactive lab — compare token processing</summary>
-<div class="demo" id="work-demo">
-  <div class="calc-grid">
-    <label>Prompt tokens: <output id="w-p-out"></output><input type="range" id="w-p" min="10" max="2000" step="10" value="500" /></label>
-    <label>Answer tokens: <output id="w-a-out"></output><input type="range" id="w-a" min="10" max="1000" step="10" value="200" /></label>
-  </div>
-  <p class="result" id="work-result" aria-live="polite"></p>
-</div>
-</details>
+<p>How much work does the cache save? Without a cache, step <em>n</em> processes all <em>n</em> tokens again, so generating 1,000 tokens processes about 500,000 token positions in total. With a cache, each step processes only the one new token: about 1,000 in total.</p>
 <p>The cache is a trade: we save a lot of compute, but we must keep the cache in GPU memory. That memory is the next problem.</p>
 </section>
 <section class="chapter" id="section-4">
 <h2>4. How big is the KV cache?</h2>
 <p>For every token, every layer stores one K vector and one V vector for each KV head:</p>
 <p class="note" style="text-align:center"><code>KV bytes = 2 × layers × kv_heads × head_dim × bytes_per_number × tokens × batch</code></p>
-<p>The "2" is for K and V. Try the presets below. Llama 3 8B has 32 layers, 8 KV heads and a head size of 128. In 16-bit numbers (2 bytes), that is 128 KB per token.</p>
-<details class="lab">
-  <summary>Interactive lab — KV cache memory calculator</summary>
-<div class="demo" id="kv-demo">
-  <div class="demo-row" role="group" aria-label="Presets">
-    <button class="btn secondary" type="button" data-preset="32,8,128">Llama 3 8B</button>
-    <button class="btn secondary" type="button" data-preset="80,8,128">Llama 3 70B</button>
-    <button class="btn secondary" type="button" data-preset="32,32,128">8B without GQA</button>
-  </div>
-  <div class="calc-grid">
-    <label>Layers <input type="number" id="kv-layers" min="1" value="32" /></label>
-    <label>KV heads <input type="number" id="kv-heads" min="1" value="8" /></label>
-    <label>Head size <input type="number" id="kv-dim" min="1" value="128" /></label>
-    <label>Number type
-      <select id="kv-bytes"><option value="2" selected>16-bit (2 bytes)</option><option value="1">8-bit (1 byte)</option><option value="4">32-bit (4 bytes)</option></select>
-    </label>
-    <label>Context tokens <input type="number" id="kv-tokens" min="1" value="8192" /></label>
-    <label>Batch (users at once) <input type="number" id="kv-batch" min="1" value="1" /></label>
-  </div>
-  <p class="result" id="kv-result" aria-live="polite"></p>
-  <p class="stat" id="kv-per-token"></p>
-</div>
-</details>
+<p>The "2" is for K and V. Llama 3 8B has 32 layers, 8 KV heads and a head size of 128. In 16-bit numbers (2 bytes), that is 128 KB per token.</p>
 <p>For comparison, the Llama 3 8B weights in 16-bit take about 16 GB. So with a 128K context, the KV cache alone can be as big as the whole model, for just one user. This is why serving long context is expensive.</p>
 <h3>Ways to make the cache smaller</h3>
 <ul>
-  <li><strong>GQA (Grouped-Query Attention):</strong> many query heads share one K/V head. Llama 3 8B has 32 query heads but only 8 KV heads, so the cache is 4× smaller. Click "8B without GQA" above to see the difference.</li>
+  <li><strong>GQA (Grouped-Query Attention):</strong> many query heads share one K/V head. Llama 3 8B has 32 query heads but only 8 KV heads, so the cache is 4× smaller.</li>
   <li><strong>Quantized KV cache:</strong> store K and V in 8-bit instead of 16-bit.</li>
   <li><strong>PagedAttention</strong> (used in vLLM): stores the cache in small blocks, like pages in an operating system, so less memory is wasted. You will meet vLLM in Lesson 3.</li>
 </ul>
@@ -183,46 +145,3 @@ references:
   <li>Long context costs money, memory, speed, and sometimes quality. Use prompt caching and RAG.</li>
 </ul>
 </section>
-<script>
-const fmt = (n) => n.toLocaleString("en-US");
-function formatBytes(b) {
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let i = 0;
-  while (b >= 1024 && i < units.length - 1) { b /= 1024; i++; }
-  return `${b.toFixed(b < 10 && i > 0 ? 2 : 0)} ${units[i]}`;
-}
-// ---- Demo 1: work with and without the KV cache ----
-const wp = document.getElementById("w-p"), wa = document.getElementById("w-a");
-function renderWork() {
-  const p = Number(wp.value), a = Number(wa.value);
-  document.getElementById("w-p-out").textContent = fmt(p);
-  document.getElementById("w-a-out").textContent = fmt(a);
-  // Step i (0-based) needs p + i positions without a cache; with a cache: p once, then 1 per step.
-  const without = a * p + (a * (a - 1)) / 2;
-  const withCache = p + (a - 1);
-  document.getElementById("work-result").textContent =
-    `Without cache: ${fmt(without)} positions · With cache: ${fmt(withCache)} positions · about ${Math.round(without / withCache)}× less work`;
-}
-[wp, wa].forEach((el) => el.addEventListener("input", renderWork));
-renderWork();
-// ---- Demo 2: KV cache size calculator ----
-const ids = ["layers", "heads", "dim", "bytes", "tokens", "batch"];
-const kvInputs = ids.map((id) => document.getElementById(`kv-${id}`));
-function renderKv() {
-  const [layers, heads, dim, bytes, tokens, batch] = kvInputs.map((el) => Math.max(0, Number(el.value) || 0));
-  const perToken = 2 * layers * heads * dim * bytes;
-  const total = perToken * tokens * batch;
-  document.getElementById("kv-result").textContent = `KV cache: ${formatBytes(total)}`;
-  document.getElementById("kv-per-token").textContent =
-    `${formatBytes(perToken)} per token × ${fmt(tokens)} tokens × ${fmt(batch)} in batch. At 128K tokens one user needs ${formatBytes(perToken * 131072)}.`;
-}
-kvInputs.forEach((el) => el.addEventListener("input", renderKv));
-document.querySelectorAll("[data-preset]").forEach((btn) =>
-  btn.addEventListener("click", () => {
-    const [l, h, d] = btn.dataset.preset.split(",");
-    kvInputs[0].value = l; kvInputs[1].value = h; kvInputs[2].value = d;
-    renderKv();
-  })
-);
-renderKv();
-</script>

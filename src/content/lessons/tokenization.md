@@ -54,11 +54,6 @@ quiz:
       - "Convert the text to uppercase"
     answer: 1
     explanation: "The two forms have different bytes, so they can become different tokens. Normalizing (usually to NFC) keeps things consistent."
-references:
-  - "Sennrich, Haddow &amp; Birch (2016). <a href=\"https://arxiv.org/abs/1508.07909\">Neural Machine Translation of Rare Words with Subword Units</a>. The paper that brought BPE to NLP."
-  - "Kudo &amp; Richardson (2018). <a href=\"https://arxiv.org/abs/1808.06226\">SentencePiece: A simple and language independent subword tokenizer</a>."
-  - "Petrov et al. (2023). <a href=\"https://arxiv.org/abs/2305.15425\">Language Model Tokenizers Introduce Unfairness Between Languages</a>."
-  - "OpenAI. <a href=\"https://github.com/openai/tiktoken\">tiktoken</a>: a fast BPE tokenizer you can use to count tokens."
 ---
 
 <section class="chapter" id="section-1">
@@ -112,21 +107,7 @@ references:
   <li>Merge the most common pair into a new token, and add it to the vocabulary.</li>
   <li>Repeat until the vocabulary has the size you want.</li>
 </ol>
-<p>Later, when the tokenizer reads new text, it applies the same merges in the same order. Try it below. Each click does one merge. The new token is shown in orange.</p>
-<details class="lab">
-  <summary>Interactive lab — train a tiny BPE tokenizer</summary>
-<div class="demo" id="bpe-demo">
-  <label for="bpe-corpus">Training text (you can change it)</label>
-  <input type="text" id="bpe-corpus" value="low low low low low lower lower newest newest newest newest newest newest widest widest widest" />
-  <div class="demo-row">
-    <button class="btn" type="button" id="bpe-step">Do one merge</button>
-    <button class="btn secondary" type="button" id="bpe-reset">Reset</button>
-    <span class="stat" id="bpe-info" aria-live="polite"></span>
-  </div>
-  <div id="bpe-words"></div>
-  <p class="stat">Learned merges, in order: <span id="bpe-merges">none yet</span></p>
-</div>
-</details>
+<p>Later, when the tokenizer reads new text, it applies the same merges in the same order.</p>
 <p>Notice: after a few merges, very common words like <code>low</code> and <code>newest</code> become single tokens, but rarer words stay in pieces. This is exactly how real tokenizers work, just with billions of words instead of a few.</p>
 </section>
 <section class="chapter" id="section-3">
@@ -145,21 +126,7 @@ references:
   <li><strong>Diacritics take more bytes.</strong> In UTF-8, a plain letter like <code>a</code> is 1 byte, but <code>đ</code> is 2 bytes and <code>ệ</code> is 3 bytes. A byte-level tokenizer starts from these bytes, so there is more to merge.</li>
   <li><strong>Syllables are separated by spaces.</strong> A Vietnamese word like <code>học sinh</code> is two syllables with a space between them. Each syllable usually becomes at least one token.</li>
 </ol>
-<p>Type some text below to see how many characters and UTF-8 bytes it has. Compare English and Vietnamese.</p>
-<details class="lab">
-  <summary>Interactive lab — characters vs. UTF-8 bytes</summary>
-<div class="demo" id="bytes-demo">
-  <label for="bytes-input">Your text</label>
-  <input type="text" id="bytes-input" value="Tiếng Việt" />
-  <div class="demo-row">
-    <button class="btn secondary" type="button" data-sample="I am learning about language models.">English sample</button>
-    <button class="btn secondary" type="button" data-sample="Tôi đang học về mô hình ngôn ngữ.">Vietnamese sample</button>
-    <label class="stat" style="font-weight:400;display:inline-flex;gap:6px;margin:0"><input type="checkbox" id="bytes-nfd" /> Show decomposed form (NFD)</label>
-  </div>
-  <div class="chips" id="bytes-chips"></div>
-  <p class="stat" id="bytes-info" aria-live="polite"></p>
-</div>
-</details>
+<p>For example, <code>"hello"</code> is 5 characters and 5 UTF-8 bytes, but <code>"Việt"</code> is 4 characters and 6 bytes, because <code>ệ</code> needs 3 bytes.</p>
 <p class="note"><strong>NFC vs NFD.</strong> A letter like <code>ệ</code> can be stored as one code point (NFC) or as <code>e</code> plus two combining marks (NFD). They look the same on screen, but a tokenizer sees different bytes and may give different tokens. Always normalize Vietnamese text (usually to NFC) before you send it to a model or build a search index.</p>
 <h3>Why this matters</h3>
 <ul>
@@ -179,79 +146,3 @@ references:
   <li>More tokens means more cost, less room in the context window, and slower output. Normalize text to NFC.</li>
 </ul>
 </section>
-<script>
-// ---- Quiz data (the only quiz part a lesson provides) ----
-// ---- Demo 1: toy BPE ----
-const corpusInput = document.getElementById("bpe-corpus");
-const wordsEl = document.getElementById("bpe-words");
-const infoEl = document.getElementById("bpe-info");
-const mergesEl = document.getElementById("bpe-merges");
-let words, merges, lastToken;
-function resetBpe() {
-  const counts = new Map();
-  corpusInput.value.trim().split(/\s+/).filter(Boolean).forEach((w) => counts.set(w, (counts.get(w) || 0) + 1));
-  words = [...counts].map(([w, count]) => ({ tokens: [...w], count }));
-  merges = [];
-  lastToken = null;
-  renderBpe("Start: every character is a token.");
-}
-function stepBpe() {
-  const pairs = new Map();
-  for (const { tokens, count } of words) {
-    for (let i = 0; i < tokens.length - 1; i++) {
-      const key = tokens[i] + "\u0000" + tokens[i + 1];
-      pairs.set(key, (pairs.get(key) || 0) + count);
-    }
-  }
-  if (pairs.size === 0) return renderBpe("Done: every word is one token.");
-  const [best, freq] = [...pairs].reduce((a, b) => (b[1] > a[1] ? b : a));
-  const [left, right] = best.split("\u0000");
-  lastToken = left + right;
-  for (const w of words) {
-    const out = [];
-    for (let i = 0; i < w.tokens.length; i++) {
-      if (w.tokens[i] === left && w.tokens[i + 1] === right) { out.push(lastToken); i++; }
-      else out.push(w.tokens[i]);
-    }
-    w.tokens = out;
-  }
-  merges.push(`${left} + ${right}`);
-  renderBpe(`Merged "${left}" + "${right}" → "${lastToken}" (seen ${freq} times).`);
-}
-function renderBpe(message) {
-  infoEl.textContent = message;
-  mergesEl.textContent = merges.length ? merges.join(", ") : "none yet";
-  const total = words.reduce((sum, w) => sum + w.tokens.length * w.count, 0);
-  wordsEl.innerHTML = words.map((w) =>
-    `<div class="chips">${w.tokens.map((t) => `<span class="chip${t === lastToken ? " new" : ""}">${escapeHtml(t)}</span>`).join("")}<span class="stat">× ${w.count}</span></div>`
-  ).join("") + `<p class="stat">Total tokens in the text: <strong>${total}</strong></p>`;
-}
-document.getElementById("bpe-step").addEventListener("click", stepBpe);
-document.getElementById("bpe-reset").addEventListener("click", resetBpe);
-corpusInput.addEventListener("change", resetBpe);
-resetBpe();
-// ---- Demo 2: characters vs UTF-8 bytes ----
-const bytesInput = document.getElementById("bytes-input");
-const nfdBox = document.getElementById("bytes-nfd");
-const chipsEl = document.getElementById("bytes-chips");
-const bytesInfo = document.getElementById("bytes-info");
-const encoder = new TextEncoder();
-function renderBytes() {
-  const text = bytesInput.value.normalize(nfdBox.checked ? "NFD" : "NFC");
-  const chars = [...text];
-  chipsEl.innerHTML = chars.map((c) => {
-    const shown = c === " " ? "␣" : /\p{M}/u.test(c) ? "◌" + c : c;
-    return `<span class="chip">${escapeHtml(shown)}<small>${encoder.encode(c).length}B</small></span>`;
-  }).join("");
-  bytesInfo.textContent = `${chars.length} characters (code points) · ${encoder.encode(text).length} UTF-8 bytes`;
-}
-bytesInput.addEventListener("input", renderBytes);
-nfdBox.addEventListener("change", renderBytes);
-document.querySelectorAll("[data-sample]").forEach((btn) =>
-  btn.addEventListener("click", () => { bytesInput.value = btn.dataset.sample; renderBytes(); })
-);
-renderBytes();
-function escapeHtml(s) {
-  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-}
-</script>

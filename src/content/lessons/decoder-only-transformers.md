@@ -54,12 +54,6 @@ quiz:
       - "DETR does not use attention"
     answer: 2
     explanation: "DETR is encoder–decoder, and its decoder outputs a set of boxes at once. LLMs write a sequence step by step."
-references:
-  - "Vaswani et al. (2017). <a href=\"https://arxiv.org/abs/1706.03762\">Attention Is All You Need</a>. The original Transformer."
-  - "Radford et al. (2018). <a href=\"https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf\">Improving Language Understanding by Generative Pre-Training</a>. The first GPT."
-  - "Dosovitskiy et al. (2020). <a href=\"https://arxiv.org/abs/2010.11929\">An Image is Worth 16x16 Words</a>. ViT."
-  - "Carion et al. (2020). <a href=\"https://arxiv.org/abs/2005.12872\">End-to-End Object Detection with Transformers</a>. DETR."
-  - "Karpathy. <a href=\"https://github.com/karpathy/nanoGPT\">nanoGPT</a>: a small, readable GPT in PyTorch. A good place to see the causal mask in code."
 ---
 
 <section class="chapter" id="section-1">
@@ -126,20 +120,7 @@ references:
     <tr><td>After softmax</td><td>0.73</td><td>0.27</td><td>0</td></tr>
   </tbody>
 </table>
-<p>The mask is a lower-triangle matrix. Try it below. Click a token on the left to see which tokens it can look at. Then switch to "Bidirectional" to see how ViT or BERT attention works.</p>
-<details class="lab">
-  <summary>Interactive lab — explore the attention mask</summary>
-<div class="demo" id="mask-demo">
-  <label for="mask-text">Your sentence (words are used as tokens here)</label>
-  <input type="text" id="mask-text" value="The cat sat on the mat" />
-  <div class="demo-row" role="radiogroup" aria-label="Attention type">
-    <label class="stat" style="font-weight:400;display:inline-flex;gap:6px;margin:0"><input type="radio" name="mask-mode" value="causal" checked /> Causal (GPT)</label>
-    <label class="stat" style="font-weight:400;display:inline-flex;gap:6px;margin:0"><input type="radio" name="mask-mode" value="bi" /> Bidirectional (ViT / BERT)</label>
-  </div>
-  <div class="mask-wrap"><table class="mask" id="mask-table"></table></div>
-  <p class="stat" id="mask-info" aria-live="polite"></p>
-</div>
-</details>
+<p>The mask is a lower-triangle matrix: each token can look at itself and the tokens before it, never the tokens after it. In ViT or BERT attention there is no mask, so every token can look at every other token (bidirectional).</p>
 </section>
 <section class="chapter" id="section-4">
 <h2>4. Training is parallel, generation is not</h2>
@@ -157,18 +138,7 @@ references:
 </table>
 <p>One sentence of 6 tokens gives 5 training examples. This makes training very efficient on GPUs. (This trick is called <em>teacher forcing</em>: the model always sees the true earlier tokens, not its own guesses.)</p>
 <h3>Generation: one token at a time</h3>
-<p>When the model writes, it does not know the future text. So it must work in a loop: predict one token, add it to the input, and run again. This is called <strong>autoregressive</strong> generation. Click the button to see the loop.</p>
-<details class="lab">
-  <summary>Interactive lab — generate one token at a time</summary>
-<div class="demo" id="gen-demo">
-  <div class="chips" id="gen-chips"></div>
-  <div class="demo-row">
-    <button class="btn" type="button" id="gen-step">Predict next token</button>
-    <button class="btn secondary" type="button" id="gen-reset">Reset</button>
-  </div>
-  <p class="stat" id="gen-info" aria-live="polite"></p>
-</div>
-</details>
+<p>When the model writes, it does not know the future text. So it must work in a loop: predict one token, add it to the input, and run again. This is called <strong>autoregressive</strong> generation.</p>
 <p>This loop is why long answers are slow, and why the next lessons talk about the <strong>KV cache</strong>: a way to avoid recomputing the old tokens in every step.</p>
 </section>
 <section class="chapter" id="section-5">
@@ -195,71 +165,3 @@ references:
   <li>ViT uses bidirectional attention; DETR's decoder predicts a set in parallel; an LLM predicts a sequence step by step.</li>
 </ul>
 </section>
-<script>
-// ---- Quiz data (the only quiz part a lesson provides) ----
-function escapeHtml(s) {
-  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-}
-// ---- Demo 1: attention mask ----
-const maskText = document.getElementById("mask-text");
-const maskTable = document.getElementById("mask-table");
-const maskInfo = document.getElementById("mask-info");
-let selected = null;
-function renderMask() {
-  const tokens = maskText.value.trim().split(/\s+/).filter(Boolean).slice(0, 12);
-  const causal = document.querySelector('input[name="mask-mode"]:checked').value === "causal";
-  if (selected !== null && selected >= tokens.length) selected = null;
-  const can = (q, k) => !causal || k <= q;
-  const head = `<tr><th scope="col"><span class="stat">query ↓ / key →</span></th>${tokens.map((t) => `<th scope="col">${escapeHtml(t)}</th>`).join("")}</tr>`;
-  const rows = tokens.map((t, q) => `<tr class="${q === selected ? "is-selected" : ""}">
-    <th scope="row"><button type="button" class="mask-row" data-q="${q}" aria-pressed="${q === selected}">${escapeHtml(t)}</button></th>
-    ${tokens.map((_, k) => can(q, k)
-      ? `<td class="on" title="${escapeHtml(t)} can see ${escapeHtml(tokens[k])}">✓</td>`
-      : `<td class="off" title="hidden (−∞)">·</td>`).join("")}
-  </tr>`).join("");
-  maskTable.innerHTML = `<caption class="stat">${causal ? "Causal mask: a lower triangle" : "No mask: every token sees every token"}</caption>${head}${rows}`;
-  if (selected === null) {
-    maskInfo.textContent = "Click a token in the left column.";
-  } else {
-    const seen = tokens.filter((_, k) => can(selected, k));
-    maskInfo.textContent = `"${tokens[selected]}" can look at: ${seen.join(", ")} (${seen.length} of ${tokens.length} tokens).`;
-  }
-}
-maskTable.addEventListener("click", (e) => {
-  const btn = e.target.closest(".mask-row");
-  if (!btn) return;
-  selected = Number(btn.dataset.q);
-  renderMask();
-  maskTable.querySelector(`.mask-row[data-q="${selected}"]`).focus();
-});
-maskText.addEventListener("input", renderMask);
-document.querySelectorAll('input[name="mask-mode"]').forEach((r) => r.addEventListener("change", renderMask));
-renderMask();
-// ---- Demo 2: autoregressive generation (pre-written example) ----
-const prompt = ["The", "cat"];
-const continuation = ["sat", "on", "the", "mat", "."];
-const genChips = document.getElementById("gen-chips");
-const genInfo = document.getElementById("gen-info");
-const genBtn = document.getElementById("gen-step");
-let generated = 0;
-function renderGen(message) {
-  const tokens = [...prompt, ...continuation.slice(0, generated)];
-  genChips.innerHTML = tokens.map((t, i) => {
-    const cls = i < prompt.length ? "chip" : i === tokens.length - 1 && generated > 0 ? "chip new" : "chip";
-    return `<span class="${cls}">${escapeHtml(t)}</span>`;
-  }).join("") + `<span class="chip" aria-hidden="true">?</span>`;
-  genInfo.textContent = message;
-  genBtn.disabled = generated >= continuation.length;
-}
-genBtn.addEventListener("click", () => {
-  const input = [...prompt, ...continuation.slice(0, generated)].join(" ");
-  const next = continuation[generated];
-  generated += 1;
-  renderGen(`Step ${generated}: the model reads "${input}" (${input.split(" ").length} tokens) → predicts "${next}". Then it runs again with one more token.`);
-});
-document.getElementById("gen-reset").addEventListener("click", () => {
-  generated = 0;
-  renderGen('Prompt: "The cat". This is a pre-written example, not a real model.');
-});
-renderGen('Prompt: "The cat". This is a pre-written example, not a real model.');
-</script>

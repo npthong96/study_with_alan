@@ -23,7 +23,7 @@ objectives:
 <p><strong>Model:</strong> <code>Qwen/Qwen2.5-0.5B-Instruct</code> (about 1 GB, runs on a laptop GPU or on a CPU). Use <code>Qwen/Qwen2.5-1.5B-Instruct</code> if you have more memory: the answers are better.</p>
 <p><strong>Libraries:</strong> <code>pip install transformers torch</code>. Only use the model's forward pass (<code>model(...)</code>), not <code>model.generate()</code>, except to check your work.</p>
 <p>Your function should look like this:</p>
-<pre class="output"><code>result = generate(
+<pre class="output" data-lang="python"><code>result = generate(
     "Write a haiku about rain in Hanoi.",
     temperature=0.9, top_k=0, top_p=0.9,
     max_tokens=60, stop=None, seed=42, stream=True,
@@ -74,7 +74,7 @@ objectives:
 <p>Try it yourself first. Open this only if you get stuck.</p>
 <details class="lab">
   <summary>Show a solution sketch</summary>
-<pre class="output"><code>import torch
+<pre class="output" data-lang="python"><code>import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 <span></span>
 NAME = "Qwen/Qwen2.5-0.5B-Instruct"

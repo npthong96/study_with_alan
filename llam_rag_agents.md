@@ -1,3 +1,10 @@
+## Rules for writing pages (remember forever)
+
+- **No references in pages.** Do not add a references list, a "References" section, or a `references:` field to any lesson, practice, guide or big exercise page. This applies to all pages written in the future too.
+- **No interactive labs in pages.** Do not add interactive labs (folded "Interactive lab" boxes with sliders, buttons, calculators or playgrounds, and the scripts that run them) to any page. Explain with text, tables, code and static SVG figures instead. The quiz stays, and folded hint and solution boxes on practice pages are fine. This applies to all pages written in the future too.
+
+---
+
 Stage 1 has **23 lessons** in 5 parts. It takes about 11 weeks (8–10 hours a week, or 2–3 lessons a week). The goal: be able to build, evaluate and deploy AI agents as an AI agent engineer. You already know Deep Learning well, so I skip the neural network basics and go straight to what is new. 🔗 marks places where you can use your Computer Vision (CV) experience.
 
 ---

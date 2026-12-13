@@ -66,6 +66,7 @@ h1, h2, h3 { color: var(--text); line-height: 1.25; text-wrap: pretty; }
 h1 { font-size: clamp(32px, 5vw, 46px); letter-spacing: -0.025em; margin: 18px 0 24px; }
 h2 { font-size: 29px; margin: 0 0 20px; }
 h3 { font-size: 22px; margin: 32px 0 12px; }
+h4 { font-size: 19px; margin: 26px 0 8px; }
 p { margin: 0 0 22px; }
 ul, ol { padding-left: 1.4em; margin: 0 0 24px; }
 li { margin: 8px 0; }
@@ -96,7 +97,15 @@ code { font-family: var(--mono); font-size: 0.85em; background: var(--panel); pa
 .stat { font: 14px/1.6 var(--sans); color: var(--muted); margin: 0; }
 
 /* Page number in a title, e.g. "LLM Basics - 4" */
-.title-num { color: var(--accent); margin-right: 0.3em; }
+/* White text on a rounded badge: green = theory, amber = hands-on (setup, practice, big exercise).
+   Fixed colors (same in dark mode); both pass WCAG AA contrast with white text. */
+.title-num {
+  display: inline-block; vertical-align: 0.15em; margin-right: 0.4em;
+  padding: 0.1em 0.55em; border-radius: 6px;
+  font: 600 0.62em/1.5 var(--sans); letter-spacing: 0.02em; white-space: nowrap;
+  color: #ffffff; background: #1d6b57;
+}
+.title-num.hands-on { background: #a35c00; }
 
 /* ---------- Home page ---------- */
 .home { padding-top: 52px; padding-bottom: 80px; }
@@ -114,6 +123,10 @@ code { font-family: var(--mono); font-size: 0.85em; background: var(--panel); pa
 .post-item h3 { font-size: 23px; margin: 6px 0 8px; }
 .post-item .excerpt { font-size: 17px; margin-bottom: 16px; }
 .more { font: 600 14px var(--sans); }
+.path-btn { display: inline-block; text-decoration: none; }
+.path-btn:hover { background: color-mix(in srgb, var(--accent) 85%, var(--text)); }
+.path-list { list-style: none; padding-left: 0; }
+.path-list li { padding: 6px 0; margin: 0; font-size: 17px; }
 .highlights { margin-top: 56px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .card { border-top: 1px solid var(--border); padding-top: 14px; }
@@ -151,46 +164,18 @@ th { border-bottom: 1px solid var(--strong-border); }
 td:first-child { min-width: 100px; font-weight: bold; }
 .lesson-nav { border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 20px; padding-top: 24px; margin-top: 46px; font: 14px/1.6 var(--sans); }
 
-/* Interactive labs (folded demos) */
+/* Folded boxes (hints and solution sketches) */
 .lab { border: 1px solid var(--border); margin: 26px 0; padding: 0 18px; }
 .lab summary { padding: 14px 0; font: 600 15px/1.5 var(--sans); cursor: pointer; color: var(--accent); }
 .lab[open] summary { border-bottom: 1px solid var(--border); }
 .lab .demo { padding: 18px 0; font: 15px/1.6 var(--sans); }
 .lab .demo p { margin-bottom: 12px; }
-.demo label { display: block; font-weight: 600; margin-bottom: 6px; }
-.demo input[type="text"] { width: 100%; padding: 8px; border: 1px solid var(--border); background: var(--bg); border-radius: 2px; }
-.demo-row, .quiz-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 18px; }
-.demo-row label { display: inline-flex; gap: 6px; font-weight: 400; margin: 0; }
-.calc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; font: 14px/1.5 var(--sans); }
-.demo .calc-grid label { display: flex; flex-direction: column; gap: 7px; margin: 0; }
-.calc-grid input, .calc-grid select { width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--border); background: var(--bg); border-radius: 2px; }
-.calc-grid input[type="range"] { padding: 0; accent-color: var(--accent); }
+.quiz-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 18px; }
 .btn { font: 600 14px/1.4 var(--sans); padding: 9px 14px; border: 1px solid var(--accent); background: var(--accent); color: #ffffff; border-radius: 2px; }
 .btn.secondary { background: var(--bg); color: var(--accent); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 [data-theme="dark"] .btn:not(.secondary) { color: #111111; }
-.result { font: 700 17px/1.6 var(--sans); margin: 18px 0 6px; }
 .output { font: 14px/1.6 var(--mono); white-space: pre-wrap; background: var(--panel); border-left: 3px solid var(--border); padding: 10px 14px; margin: 12px 0; min-height: 2.5em; }
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
-.chip { font: 14px var(--mono); padding: 2px 8px; border: 1px solid var(--border); border-radius: 2px; background: var(--bg); }
-.chip small { color: var(--muted); margin-left: 4px; }
-.chip.new { border-color: var(--highlight); color: var(--highlight); font-weight: 700; }
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 12px; }
-.demo-head { font-weight: 700; margin: 0; }
-.think-steps { margin: 10px 0; min-height: 2em; }
-.think-steps li { margin: 4px 0; }
-.think-steps li.final { font-weight: 700; color: var(--accent); }
-
-/* Attention mask grid */
-.mask-wrap { overflow-x: auto; }
-table.mask { width: auto; font: 13px/1.4 var(--sans); margin: 12px 0; }
-table.mask th, table.mask td { padding: 4px 8px; text-align: center; min-width: 36px; font-weight: 400; }
-table.mask td:first-child { min-width: 36px; }
-table.mask caption { text-align: left; padding-bottom: 6px; }
-.mask td.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-.mask td.off { color: var(--muted); }
-.mask tr.is-selected td.on { background: var(--accent); color: var(--bg); }
-.mask-row { background: none; border: 0; padding: 2px 4px; color: var(--accent); font-weight: 600; text-decoration: underline; }
 
 /* Quiz (logic in src/lib/quiz.js) */
 .quiz-question { border: 0; border-bottom: 1px solid var(--border); margin: 0 0 25px; padding: 0 0 22px; min-width: 0; }
@@ -216,7 +201,7 @@ table.mask caption { text-align: left; padding-bottom: 6px; }
   .main-nav ul { gap: 14px; }
   h2 { font-size: 25px; }
   .chapter { margin-top: 36px; padding-top: 28px; }
-  .calc-grid, .two-col, .grid-3 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
   .lesson-nav { flex-direction: column; }
   .figure { overflow-x: auto; }
   .figure svg { min-width: 530px; }
@@ -235,28 +220,25 @@ table.mask caption { text-align: left; padding-bottom: 6px; }
 pre.output code { background: none; padding: 0; font-size: inherit; }
 pre.output:has(code) { overflow-x: auto; white-space: pre; }
 
-/* Horizontal bar charts in labs */
-.bars { margin: 12px 0; }
-.bar-row { display: grid; grid-template-columns: 70px 1fr 110px; gap: 10px; align-items: center; font: 14px/1.4 var(--sans); margin: 4px 0; }
-.bar-label { font-family: var(--mono); }
-.bar-track { height: 14px; background: var(--panel); border: 1px solid var(--border); }
-.bar-fill { display: block; height: 100%; background: var(--accent); transition: width 0.2s; }
-.bar-value { color: var(--muted); font-variant-numeric: tabular-nums; }
-.bar-row.cut { color: var(--muted); text-decoration: line-through; }
-
-/* Batching timeline */
-.timeline { overflow-x: auto; margin: 12px 0; }
-.tl-row { display: flex; align-items: center; gap: 2px; margin: 2px 0; }
-.tl-label { font: 12px var(--sans); color: var(--muted); width: 52px; flex: none; }
-.tl-cell { width: 18px; height: 18px; flex: none; border-radius: 2px; }
-.tl-cell.empty { background: var(--panel); border: 1px dashed var(--border); }
-
-/* Token confidence chips (clickable) */
-button.chip.lp { cursor: pointer; background: color-mix(in srgb, var(--accent) calc(var(--conf) * 22%), var(--bg)); }
-
-/* Highlight the best row in a decision table */
-tr.best td { background: var(--accent-soft); }
-@media (max-width: 600px) { .bar-row { grid-template-columns: 56px 1fr 90px; } }
+/* Decorated code blocks (made by src/lib/rehype-code.mjs) */
+.code-block { margin: 18px 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--panel); }
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 4px 12px; border-bottom: 1px solid var(--border); font: 600 12px/1.6 var(--sans); color: var(--muted); }
+.code-block pre.output { margin: 0; border: 0; border-radius: 0; background: transparent; padding: 12px 14px; }
+.code-copy { border: 1px solid var(--border); background: var(--bg); color: var(--muted); border-radius: 4px; padding: 1px 8px; font: 12px/1.6 var(--sans); }
+.code-copy:hover { color: var(--accent); border-color: var(--accent); }
+/* Shiki colors: light theme by default, dark theme with the site's dark mode */
+.shiki span { color: var(--shiki-light); font-style: var(--shiki-light-font-style); }
+[data-theme="dark"] .shiki span { color: var(--shiki-dark); font-style: var(--shiki-dark-font-style); }
+/* Terminal blocks always look like a terminal: dark background, "$" in the header */
+.code-block.is-terminal { background: #1f2328; border-color: #1f2328; }
+.is-terminal .code-head { color: #c9d1d9; border-bottom-color: #3d444d; }
+.is-terminal .code-label::before { content: "$ "; color: #e3b341; }
+.is-terminal pre.output { color: #e6edf3; }
+.is-terminal .shiki span { color: var(--shiki-dark); }
+.is-terminal .code-copy { background: transparent; color: #c9d1d9; border-color: #3d444d; }
+.is-terminal .code-copy:hover { color: #ffffff; border-color: #ffffff; }
+/* Program output: plain text, no colors */
+.code-block.is-output .code-label { font-style: italic; }
 
 /* ---------- Astro additions ---------- */
 /* Markdown lessons: an h2 starts a new chapter (same look as <section class="chapter">) */
@@ -295,12 +277,3 @@ tr.best td { background: var(--accent-soft); }
   border: 0;
 }
 
-/* Lab controls used by the structured-output lessons */
-.demo textarea { display: block; width: 100%; min-height: 9em; padding: 8px; font: 14px/1.5 var(--mono); border: 1px solid var(--border); background: var(--bg); color: inherit; border-radius: 2px; resize: vertical; }
-.demo-row select { padding: 7px 8px; border: 1px solid var(--border); background: var(--bg); border-radius: 2px; }
-.ok { color: var(--accent); }
-.bad { color: var(--error); }
-.chip.off { opacity: 0.45; text-decoration: line-through; }
-.chip.pick { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-.check-list { list-style: none; padding-left: 0; }
-.check-list li { margin: 6px 0; }
