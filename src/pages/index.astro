@@ -3,10 +3,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import LessonCard from "../components/LessonCard.astro";
 import { getLessons, getTags, getTopicLessons, lessonUrl, tagUrl, url } from "../lib/site";
 
-const lessons = await getLessons(); // newest first
+const lessons = await getLessons("lesson"); // newest first, lessons only
 const [lead, ...rest] = lessons;
 const latest = rest.slice(0, 9);
-const startHere = (await getTopicLessons("LLM Basics")).slice(0, 8);
+const startHere = (await getTopicLessons("LLM Basics")).filter((l) => l.data.kind === "lesson").slice(0, 8);
 // Hand-picked highlights (lesson ids = file names in src/content/lessons/)
 const highlightIds = ["tokenization", "context-window-kv-cache", "sampling", "hallucination", "run-locally", "choosing-a-model"];
 const highlights = highlightIds.map((id) => lessons.find((l) => l.id === id)).filter((l) => l !== undefined);

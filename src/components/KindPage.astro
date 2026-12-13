@@ -1,0 +1,31 @@
+---
+// One listing page for a kind of page (practices or big exercises), grouped by topic.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LessonCard from "./LessonCard.astro";
+import { getKindByTopic, type Kind } from "../lib/site";
+
+interface Props {
+  kind: Kind;
+  title: string;
+  intro: string;
+}
+const { kind, title, intro } = Astro.props;
+const groups = await getKindByTopic(kind);
+---
+<BaseLayout title={title} description={intro}>
+  <div class="home">
+    <header class="page-head">
+      <h1>{title}</h1>
+      <p>{intro}</p>
+    </header>
+    {groups.length === 0 && <p>Nothing here yet.</p>}
+    {groups.map((g) => (
+      <section aria-label={g.topic}>
+        <h2 class="section-title">{g.topic}</h2>
+        <div class="post-list">
+          {g.lessons.map((lesson) => <LessonCard lesson={lesson} />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

@@ -19,12 +19,20 @@ const lessons = defineCollection({
       date: z.coerce.date(),
       topic: z.string(), // main topic; used for numbering, e.g. "LLM Basics - 4"
       num: z.number().int().positive(), // number inside the topic
+      // lesson = normal page with a quiz; practice = small exercise after a lesson group;
+      // project = big exercise after a part. Practice/project pages use the same num as the
+      // last lesson before them and come right after it.
+      kind: z.enum(["lesson", "practice", "project"]).default("lesson"),
+      label: z.string().optional(), // shown instead of "Topic - num", e.g. "Practice - Lesson 3"
       tags: z.array(z.string()).min(1), // used for /tags/ pages; add more any time
       readingTime: z.number().int().positive().default(15),
       intro: z.string(), // first paragraph (HTML allowed)
       objectives: z.array(z.string()).default([]),
-      quiz: z.array(quizQuestion).min(3).max(5), // every lesson needs 3–5 questions
+      quiz: z.array(quizQuestion).max(5).default([]), // every lesson needs 3–5 questions
       references: z.array(z.string()).default([]), // HTML allowed
+    })
+    .refine((d) => d.kind !== "lesson" || d.quiz.length >= 3, {
+      message: "Every lesson needs a quiz with 3–5 questions.",
     })
     .refine((d) => d.quiz.every((q) => q.answer < q.options.length), {
       message: "A quiz answer index is larger than its number of options.",

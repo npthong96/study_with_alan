@@ -5,9 +5,9 @@ import LessonCard from "../../components/LessonCard.astro";
 import Pagination from "../../components/Pagination.astro";
 import { getLessons, PAGE_SIZE, url, type Lesson } from "../../lib/site";
 
-// /lessons/, /lessons/2/, /lessons/3/ ... (newest first, PAGE_SIZE per page)
+// Lessons only (practices and exercises have their own pages): /lessons/, /lessons/2/, /lessons/3/ ... (newest first, PAGE_SIZE per page)
 export const getStaticPaths = (async ({ paginate }) => {
-  return paginate(await getLessons(), { pageSize: PAGE_SIZE });
+  return paginate(await getLessons("lesson"), { pageSize: PAGE_SIZE });
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props as { page: Page<Lesson> };

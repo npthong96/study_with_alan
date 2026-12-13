@@ -26,20 +26,37 @@ export function slugify(text: string): string {
 export const lessonUrl = (lesson: Lesson) => url(`/lessons/${lesson.id}/`);
 export const tagUrl = (tag: string) => url(`/tags/${slugify(tag)}/`);
 export const formatDate = (date: Date) => date.toISOString().slice(0, 10);
-export const lessonLabel = (lesson: Lesson) => `${lesson.data.topic} - ${lesson.data.num}`;
+export const lessonLabel = (lesson: Lesson) =>
+  lesson.data.label ?? `${lesson.data.topic} - ${lesson.data.num}`;
 
-/** All lessons, newest first (same date: higher number first). */
-export async function getLessons(): Promise<Lesson[]> {
-  const all = await getCollection("lessons");
+// Learning order for pages with the same num: lesson, then its practice, then the part's project.
+const KIND_ORDER = { lesson: 0, practice: 1, project: 2 } as const;
+const learningOrder = (a: Lesson, b: Lesson) =>
+  a.data.num - b.data.num || KIND_ORDER[a.data.kind] - KIND_ORDER[b.data.kind];
+
+export type Kind = Lesson["data"]["kind"];
+
+/** All pages (or only one kind), newest first (same date: later in learning order first). */
+export async function getLessons(kind?: Kind): Promise<Lesson[]> {
+  const all = await getCollection("lessons", (l) => !kind || l.data.kind === kind);
   return all.sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime() || b.data.num - a.data.num,
+    (a, b) => b.data.date.getTime() - a.data.date.getTime() || learningOrder(b, a),
   );
 }
 
 /** Lessons of one topic in learning order (1, 2, 3, ...). */
 export async function getTopicLessons(topic: string): Promise<Lesson[]> {
   const all = await getCollection("lessons", (l) => l.data.topic === topic);
-  return all.sort((a, b) => a.data.num - b.data.num);
+  return all.sort(learningOrder);
+}
+
+/** All pages of one kind (e.g. practices), grouped by topic, each group in learning order. */
+export async function getKindByTopic(kind: Kind): Promise<{ topic: string; lessons: Lesson[] }[]> {
+  const map = new Map<string, Lesson[]>();
+  for (const l of (await getCollection("lessons", (l) => l.data.kind === kind)).sort(learningOrder)) {
+    map.set(l.data.topic, [...(map.get(l.data.topic) ?? []), l]);
+  }
+  return [...map].map(([topic, lessons]) => ({ topic, lessons }));
 }
 
 /** Every tag with its lessons, sorted by name. */

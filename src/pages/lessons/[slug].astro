@@ -39,7 +39,7 @@ const label = lessonLabel(lesson);
 
     {toc.length > 0 && (
       <nav class="toc" aria-label="On this page">
-        <strong>In this lesson</strong>
+        <strong>{data.kind === "lesson" ? "In this lesson" : "On this page"}</strong>
         <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
       </nav>
     )}
@@ -48,10 +48,12 @@ const label = lessonLabel(lesson);
       <Content />
     </div>
 
-    <section class="chapter" id="quiz-section">
-      <h2>Quiz</h2>
-      <Quiz questions={data.quiz} />
-    </section>
+    {data.quiz.length > 0 && (
+      <section class="chapter" id="quiz-section">
+        <h2>Quiz</h2>
+        <Quiz questions={data.quiz} />
+      </section>
+    )}
 
     {data.references.length > 0 && (
       <section class="chapter" id="references">
