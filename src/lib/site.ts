@@ -95,20 +95,27 @@ export async function getTags(): Promise<{ name: string; slug: string; lessons: 
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** How important a lesson section is. Set it with data-level="must" | "nice" on the section. */
+export type Level = "must" | "nice";
+export const LEVEL_LABEL: Record<Level, string> = { must: "Must know", nice: "Nice to read" };
+
 export interface TocItem {
   id: string;
   text: string;
+  level?: Level;
 }
 
 /**
  * Table of contents: the numbered sections of a lesson ("1. ...", "2. ...").
- * Works for HTML sections (<section class="chapter" id="..."><h2>1. ...</h2>)
- * and for Markdown headings ("## 1. ...").
+ * Works for HTML sections (<section class="chapter" id="..." data-level="must"><h2>1. ...</h2>;
+ * data-level is optional) and for Markdown headings ("## 1. ...").
  */
 export function buildToc(body: string, headings: { depth: number; slug: string; text: string }[]): TocItem[] {
   const fromHtml = [
-    ...body.matchAll(/<section class="chapter" id="([^"]+)">\s*<h2>\s*\d+\.\s*([\s\S]*?)<\/h2>/g),
-  ].map((m) => ({ id: m[1], text: m[2].replace(/<[^>]+>/g, "").trim() }));
+    ...body.matchAll(
+      /<section class="chapter" id="([^"]+)"(?:\s+data-level="(must|nice)")?>\s*<h2>\s*\d+\.\s*([\s\S]*?)<\/h2>/g,
+    ),
+  ].map((m) => ({ id: m[1], level: m[2] as Level | undefined, text: m[3].replace(/<[^>]+>/g, "").trim() }));
   if (fromHtml.length) return fromHtml;
   return headings
     .filter((h) => h.depth === 2 && /^\d+\.\s/.test(h.text))

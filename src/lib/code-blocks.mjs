@@ -78,3 +78,31 @@ export const codeBlocks = {
     ctx.replaceNode(node, { type: "raw", value });
   },
 };
+
+// Same decoration as a rehype plugin, for Astro 5 (markdown.rehypePlugins).
+// Astro 5 ignores `markdown.processor`, so the Sätteri plugin above only runs on Astro 7+.
+const textOf = (node) =>
+  node.type === "text" ? node.value : (node.children ?? []).map(textOf).join("");
+
+export function rehypeCodeBlocks() {
+  return async (tree) => {
+    await loadHighlighter();
+    const walk = (node) => {
+      if (!node.children) return;
+      node.children = node.children.map((child) => {
+        // Lesson HTML kept as raw HTML (the usual case).
+        if (child.type === "raw" && child.value.includes('<pre class="output" data-lang=')) {
+          const value = child.value.replace(PRE_RE, (_, lang, inner) => renderBlock(lang, htmlToText(inner)));
+          return { type: "raw", value };
+        }
+        // Lesson HTML parsed into elements.
+        if (child.type === "element" && child.tagName === "pre" && child.properties?.dataLang && classList(child).includes("output")) {
+          return { type: "raw", value: renderBlock(String(child.properties.dataLang), textOf(child)) };
+        }
+        walk(child);
+        return child;
+      });
+    };
+    walk(tree);
+  };
+}

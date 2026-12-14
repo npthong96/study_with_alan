@@ -153,6 +153,16 @@ code { font-family: var(--mono); font-size: 0.85em; background: var(--panel); pa
 .toc a { text-decoration: none; }
 .toc a:hover { text-decoration: underline; }
 .chapter { border-top: 1px solid var(--border); margin-top: 46px; padding-top: 35px; }
+/* Reading text is aligned on both left and right (Alan's rule); hyphens keep the gaps small */
+.lesson > .excerpt, .objectives li, .lesson-body p, .lesson-body li { text-align: justify; hyphens: auto; }
+/* Section levels: <section class="chapter" data-level="must|nice">. Labels match LEVEL_LABEL in site.ts */
+.level, .chapter[data-level] > h2::before { display: inline-block; font: 700 11px/1.4 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 2px; border: 1px solid; vertical-align: middle; }
+.level { margin-left: 8px; }
+.chapter[data-level] > h2::before { display: block; width: fit-content; margin-bottom: 10px; }
+.level-must, .chapter[data-level="must"] > h2::before { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.level-nice, .chapter[data-level="nice"] > h2::before { color: var(--muted); background: var(--panel); border-color: var(--border); }
+.chapter[data-level="must"] > h2::before { content: "Must know"; }
+.chapter[data-level="nice"] > h2::before { content: "Nice to read"; }
 .note { border-left: 3px solid var(--accent); padding: 12px 18px; background: var(--panel); margin: 26px 0; }
 .note code { font-size: 16px; overflow-wrap: anywhere; background: none; padding: 0; }
 .figure { margin: 28px 0; padding: 16px 0; }

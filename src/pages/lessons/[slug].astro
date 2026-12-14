@@ -4,7 +4,7 @@ import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Quiz from "../../components/Quiz.astro";
 import {
-  buildToc, formatDate, getLessons, getTopicLessons, lessonLabel, lessonUrl, tagUrl, type Lesson,
+  buildToc, formatDate, LEVEL_LABEL, getLessons, getTopicLessons, lessonLabel, lessonUrl, tagUrl, type Lesson,
 } from "../../lib/site";
 
 export async function getStaticPaths() {
@@ -41,7 +41,12 @@ const label = lessonLabel(lesson);
     {toc.length > 0 && (
       <nav class="toc" aria-label="On this page">
         <strong>{data.kind === "lesson" ? "In this lesson" : "On this page"}</strong>
-        <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
+        <ol>{toc.map((t) => (
+          <li>
+            <a href={`#${t.id}`}>{t.text}</a>
+            {t.level && <span class={`level level-${t.level}`}>{LEVEL_LABEL[t.level]}</span>}
+          </li>
+        ))}</ol>
       </nav>
     )}
 
