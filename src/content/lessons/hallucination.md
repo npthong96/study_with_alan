@@ -3,7 +3,7 @@ title: "Why LLMs Hallucinate (Make Things Up)"
 description: "What hallucination is, the main reasons LLMs produce confident false answers, and practical ways to reduce it."
 date: 2026-12-11
 topic: "LLM Basics"
-num: 8
+num: 7
 tags:
   - "LLM Basics"
 readingTime: 15
@@ -76,7 +76,7 @@ quiz:
 <p>Most benchmarks only count right answers. "I don't know" gets 0 points, the same as a wrong answer. So a model that always guesses scores higher than a model that admits it is unsure. Training that optimizes for these scores teaches the model to bluff.</p>
 <p>With no penalty, guessing always wins, even with a 5% chance. Only when wrong answers cost something does honesty become the better strategy for low-confidence questions.</p>
 <h3>Decoding and "snowballing"</h3>
-<p>Sampling (LLM Basics - 6) can pick a less likely, wrong token. And once a wrong word is written, the model tends to stay consistent with it: it writes more text that supports the mistake instead of correcting it. Researchers call this <em>snowballing</em>.</p>
+<p>Sampling (LLM Basics - 5) can pick a less likely, wrong token. And once a wrong word is written, the model tends to stay consistent with it: it writes more text that supports the mistake instead of correcting it. Researchers call this <em>snowballing</em>.</p>
 <p>CV comparison: a detector can output a box with 0.9 confidence where there is no object at all. A high score is not proof of correctness, and an LLM's confident tone is not proof either.</p>
 </section>
 <section class="chapter" id="section-3">

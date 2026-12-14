@@ -107,7 +107,7 @@ I would classify this as a refund request with high priority.</code></pre>
       </section>
       <section class="chapter" id="section-4">
       <h2>4. The code: three ways to ask</h2>
-      <p class="note"><strong>Libraries and APIs in this lesson:</strong> the <code>openai</code> Python SDK (<code>pip install openai</code>) and its <code>response_format</code> parameter. The same code works with OpenAI and with any server that speaks the same API: Ollama on your laptop (LLM Basics - 12) or vLLM on a GPU server (LLM Basics - 13). In this part of the course every example uses one small helper:</p>
+      <p class="note"><strong>Libraries and APIs in this lesson:</strong> the <code>openai</code> Python SDK (<code>pip install openai</code>) and its <code>response_format</code> parameter. The same code works with OpenAI and with any server that speaks the same API: Ollama on your laptop (LLM Basics - 12) or vLLM on a GPU server (optional LLM Basics - 13). In this part of the course every example uses one small helper:</p>
 <pre class="output" data-lang="python"><code># pip install openai
 from openai import OpenAI
 <span></span>

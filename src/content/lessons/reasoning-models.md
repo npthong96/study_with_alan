@@ -3,7 +3,7 @@ title: "Reasoning Models: LLMs That \"Think\" Before They Answer"
 description: "How reasoning models differ from normal LLMs, how they are trained with reinforcement learning, and when the extra thinking is worth the cost. With real tests on a local thinking model."
 date: 2026-12-11
 topic: "LLM Basics"
-num: 5
+num: 10
 tags:
   - "LLM Basics"
 readingTime: 30
@@ -109,7 +109,7 @@ quiz:
         default    true</code></pre>
 <p>Under <strong>Capabilities</strong>, <code>thinking</code> means the model can think. <code>levels false, true</code> means you can only switch it off or on (some other models have levels like low / medium / high), and <code>default true</code> means it thinks unless you say no.</p>
 <h3>Step 1: a helper to ask questions</h3>
-<p>As in the other lessons, we use the OpenAI API pointed at your local Ollama server. The helper streams the answer (LLM Basics - 7) and keeps the <strong>thinking</strong> and the <strong>answer</strong> apart:</p>
+<p>As in the other lessons, we use the OpenAI API pointed at your local Ollama server. The helper <strong>streams</strong> the answer (LLM Basics - 6) and keeps the <strong>thinking</strong> and the <strong>answer</strong> apart. We stream because Ollama sends the thinking and the answer in separate pieces, and counting the thinking pieces gives the number of thinking tokens.</p>
 <pre class="output" data-lang="python"><code>import time
 from openai import OpenAI
 <span></span>
@@ -170,7 +170,7 @@ ANSWER: No.
 <span></span>
 thinking ≈ 478 tokens | all output tokens: 485 | time 4.0 s</code></pre>
 <p>The answer is just “No.”, but the model wrote about <strong>480 thinking tokens</strong> first: it remembered what a prime is, tried small divisors one by one, found 13 × 17 = 221, and checked the multiplication again. You did not ask it to think; it does this by itself. Also look at the cost: <code>completion_tokens</code> is 485, so almost all the output tokens (and the 4 seconds) went into thinking.</p>
-<p class="note">Your output will not be word for word the same. Small models on a GPU are not perfectly repeatable even at <code>temperature=0</code> (LLM Basics - 9), but the pattern stays.</p>
+<p class="note">Your output will not be word for word the same. Small models on a GPU are not perfectly repeatable even at <code>temperature=0</code> (LLM Basics - 8), but the pattern stays.</p>
 </section>
 <section class="chapter" id="section-2" data-level="must">
 <h2>2. Chain-of-thought: from prompt trick to training</h2>
@@ -244,7 +244,7 @@ Correct: 56064</code></pre>
   <figcaption>Figure 2. Reinforcement learning with verifiable rewards. Nobody writes the thinking; only the final answer is checked.</figcaption>
 </figure>
 <h3>Steps 1–3 on your computer</h3>
-<p>We cannot train a model here (that needs much more GPU and the <code>transformers</code> library), but we can do steps 1 to 3 and see the numbers the update would use. A <strong>verifiable reward</strong> is just a small function. We let the model try one problem 4 times, with <code>temperature=0.8</code> so the attempts are different (LLM Basics - 6), and a different <code>seed</code> for each attempt so you can repeat it:</p>
+<p>We cannot train a model here (that needs much more GPU and the <code>transformers</code> library), but we can do steps 1 to 3 and see the numbers the update would use. A <strong>verifiable reward</strong> is just a small function. We let the model try one problem 4 times, with <code>temperature=0.8</code> so the attempts are different (LLM Basics - 5), and a different <code>seed</code> for each attempt so you can repeat it:</p>
 <pre class="output" data-lang="python"><code>import re
 <span></span>
 def reward(answer, expected):
@@ -352,7 +352,7 @@ thinking on : 'The capital of France is **Paris**. It i' | output tokens  200 | 
 </ol>
 <p>When you are done, you can remove the model with <code>ollama rm qwen3:1.7b</code>.</p>
 </section>
-<section class="chapter" id="section-6">
+<section class="chapter" id="section-6" data-level="must">
 <h2>Key takeaways</h2>
 <ul>
   <li>Reasoning models write <strong>thinking tokens</strong> before the final answer, like scratch paper, which gives them more computation for hard problems.</li>

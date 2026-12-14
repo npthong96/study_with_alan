@@ -4,10 +4,11 @@ description: "How masking logits makes a model follow a JSON schema, regex or li
 date: 2026-12-11
 topic: "LLM in Practice"
 num: 8
+optional: true
 tags:
   - "LLM in Practice"
 readingTime: 18
-intro: "How can an API <em>promise</em> that the output matches your schema, when the model only predicts the next token? The trick is <strong>constrained decoding</strong>: at every step, tokens that would break the format are removed before sampling. In this lesson you see the idea token by token, learn how libraries like <strong>outlines</strong> and <strong>xgrammar</strong> make it fast, and use it on your own models."
+intro: "<strong>Optional.</strong> This page is about how structured output is enforced inside the model. You can skip it and still build agents; read it when you want to go deeper. How can an API <em>promise</em> that the output matches your schema, when the model only predicts the next token? The trick is <strong>constrained decoding</strong>: at every step, tokens that would break the format are removed before sampling. In this lesson you see the idea token by token, learn how libraries like <strong>outlines</strong> and <strong>xgrammar</strong> make it fast, and use it on your own models."
 objectives:
   - "Explain how masking logits forces the output to follow a format."
   - "Describe how a schema becomes a state machine with precomputed allowed tokens."
@@ -56,9 +57,9 @@ quiz:
     explanation: "The model still picks among allowed tokens by its own probabilities. Wrong but valid values are possible, so you still validate and test."
 ---
 
-      <section class="chapter" id="section-1">
+      <section class="chapter" id="section-1" data-level="nice">
       <h2>1. The idea: remove the bad tokens</h2>
-      <p>Remember how text is generated (LLM Basics - 6): at each step the model gives a score (<strong>logit</strong>) to every token in its vocabulary, softmax turns the scores into probabilities, and one token is sampled.</p>
+      <p>Remember how text is generated (LLM Basics - 5): at each step the model gives a score (<strong>logit</strong>) to every token in its vocabulary, softmax turns the scores into probabilities, and one token is sampled.</p>
       <p>Constrained decoding adds <strong>one step</strong> before softmax:</p>
       <ol>
         <li>Look at the text so far and the format rules (a schema, a regex or a list of choices).</li>
@@ -69,13 +70,13 @@ quiz:
       <p>Because a forbidden token can never be picked, the final text <strong>must</strong> match the format. No cleaning, no retries.</p>
       <p>CV comparison: it is like class masking in a detector. If you know only "car", "bus" and "truck" can appear in a parking lot, you set the scores of the other classes to −∞ before taking the arg-max.</p>
       </section>
-      <section class="chapter" id="section-2">
+      <section class="chapter" id="section-2" data-level="nice">
       <h2>2. An example, token by token</h2>
       <p>The format here is very small: the output must be <code>{"label": "positive"}</code>, <code>{"label": "negative"}</code> or <code>{"label": "neutral"}</code>. The rule for each token is: <em>allowed if the text stays the start of a valid output</em>. The logits are made-up numbers for a chatty model, and decoding is greedy.</p>
       <p>Without the constraint, a chatty model may start with "Sure!" or write <code>Positive</code> with a capital letter, which the enum does not allow. With the constraint on, those tokens are removed before the model picks, so only lowercase <code>pos</code> can follow.</p>
       <p>Two things to notice. First, with the constraint on, the model never writes "Sure!" or a code fence, because <code>{</code> is the only allowed start. Second, at the end only <code>&lt;eos&gt;</code> (end of sequence) is allowed, so the model is forced to stop.</p>
       </section>
-      <section class="chapter" id="section-3">
+      <section class="chapter" id="section-3" data-level="nice">
       <h2>3. Making it fast: state machines and token indexes</h2>
       <p>Checking 150,000 tokens against a schema at every step sounds slow. Libraries solve this in two ways.</p>
       <h3>outlines: precompute an index</h3>
@@ -86,7 +87,7 @@ quiz:
       <p>Grammar rules talk about characters, but models write <strong>tokens</strong> (LLM Basics - 1). One token like <code>":</code> closes a key <em>and</em> adds the colon. Another like <code> "pos</code> starts a string <em>and</em> begins its value. The library must handle every such token correctly, which is why you should use a tested library instead of writing your own mask.</p>
       <p>Other tools use the same idea: llama.cpp has <strong>GBNF grammars</strong> and JSON-schema support, and Ollama uses this when you pass a schema.</p>
       </section>
-      <section class="chapter" id="section-4">
+      <section class="chapter" id="section-4" data-level="nice">
       <h2>4. The code: outlines and vLLM</h2>
       <p class="note"><strong>Libraries in this lesson:</strong> <code>outlines</code> 1.x with Hugging Face <code>transformers</code> (runs the model inside your Python process), and a <strong>vLLM</strong> server with <code>response_format</code> (xgrammar inside). Both accept a Pydantic class or a JSON schema.</p>
       <h3>outlines with a local Hugging Face model</h3>
@@ -129,7 +130,7 @@ resp = vclient.chat.completions.create(
 print(Review.model_validate_json(resp.choices[0].message.content))</code></pre>
       <p>vLLM can also constrain to a regex, a list of choices or a grammar through <code>extra_body</code>. The parameter names changed between versions (<code>guided_choice</code> in older releases, <code>structured_outputs</code> in newer ones), so check the docs for your version.</p>
       </section>
-      <section class="chapter" id="section-5">
+      <section class="chapter" id="section-5" data-level="nice">
       <h2>5. Limits and good habits</h2>
       <ul>
         <li><strong>The format is forced, the truth is not.</strong> If the model is unsure, the mask can push it into a <em>valid but wrong</em> value. You still validate rules (LLM in Practice - 7) and test on labeled data.</li>
@@ -140,7 +141,7 @@ print(Review.model_validate_json(resp.choices[0].message.content))</code></pre>
         <li><strong>The first call can be slower</strong> while the grammar is compiled. Servers cache it, so reuse the same schema.</li>
       </ul>
       </section>
-      <section class="chapter" id="section-6">
+      <section class="chapter" id="section-6" data-level="nice">
       <h2>6. Exercise</h2>
       <ol>
         <li>Load <code>Qwen/Qwen2.5-0.5B-Instruct</code> (or another tiny model) with plain <code>transformers</code> and ask for the <code>Review</code> JSON on 20 reviews. Count how many outputs fail <code>Review.model_validate_json</code>.</li>
@@ -150,7 +151,7 @@ print(Review.model_validate_json(resp.choices[0].message.content))</code></pre>
         <li>If you have a GPU server: do the same through vLLM with <code>response_format</code> and compare the speed.</li>
       </ol>
       </section>
-      <section class="chapter" id="section-7">
+      <section class="chapter" id="section-7" data-level="must">
       <h2>Key takeaways</h2>
       <ul>
         <li>Constrained decoding sets forbidden tokens to <strong>−∞</strong> before sampling, so the output <strong>must</strong> follow the format.</li>

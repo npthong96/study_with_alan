@@ -1,30 +1,29 @@
 ---
 title: "Count the Token Tax and Size the KV Cache"
-description: "Small practice for Lesson 1: compare Vietnamese and English token counts across three tokenizers, predict KV cache memory and check it on a real model, and see how a base model differs from an instruct model."
+description: "Small practice for Lesson 1: measure the Vietnamese token tax with your local model, predict the KV cache memory for different window sizes, and check your prediction with ollama ps."
 date: 2026-12-13
 topic: "LLM Basics"
-num: 5
+num: 4
 kind: "practice"
 label: "Practice - Lesson 1"
 tags:
   - "LLM Basics"
-readingTime: 10
-intro: "This short practice puts Lesson 1 (LLM Basics - 1 to 5) together. You measure how many more tokens Vietnamese needs, predict how much memory a long context costs and check the number on a real model, and see what the training steps change. It takes about one to two hours on your own machine."
+readingTime: 8
+intro: "This short practice puts LLM Basics - 1 and 4 together, using only the local model from Setup - Ollama. You measure how many more tokens Vietnamese needs, predict how much memory a bigger context window costs, and check the number on your own machine. It takes about an hour and runs on a laptop without a big GPU."
 objectives:
-  - "Count tokens with tiktoken and Hugging Face tokenizers and compute the Vietnamese token tax."
-  - "Compute KV cache memory from a model config and check it on a real model."
-  - "Explain the difference between a base model and an instruct model from your own outputs."
+  - "Measure the Vietnamese token tax with usage.prompt_tokens, without the chat template overhead."
+  - "Predict KV cache memory for a window size with the formula from LLM Basics - 4."
+  - "Check the prediction with named window copies and ollama ps."
 ---
 
-<section class="chapter" id="section-1">
+<section class="chapter" id="section-1" data-level="must">
 <h2>1. The task</h2>
-<p>You will answer three questions with your own numbers:</p>
+<p>You will answer two questions with your own numbers:</p>
 <ol>
-  <li><strong>Token tax:</strong> how many more tokens does Vietnamese need than English, for different tokenizers? (LLM Basics - 1)</li>
-  <li><strong>Memory:</strong> how much GPU memory does the KV cache of <code>Qwen2.5-7B</code> need at 4K, 32K and 128K tokens? (LLM Basics - 2 and 4)</li>
-  <li><strong>Training steps:</strong> what changes when you give the same question to a base model and to its instruct version? (LLM Basics - 3)</li>
+  <li><strong>Token tax:</strong> how many more tokens does Vietnamese need than English with your local model? (LLM Basics - 1)</li>
+  <li><strong>Memory:</strong> how much extra memory does a bigger context window cost, and does your prediction match what Ollama really uses? (LLM Basics - 4)</li>
 </ol>
-<p><strong>Libraries:</strong> <code>pip install tiktoken transformers torch</code>. The models used here are small and free to download from Hugging Face. A GPU helps but is not needed for parts 1 and 2.</p>
+<p><strong>What you need:</strong> Ollama with <code>qwen2.5:1.5b</code> (<a href="../setup-ollama/">Setup - Ollama</a>), the <code>openai</code> package, and the named window copies <code>qwen-ctx4096</code> and <code>qwen-ctx32768</code> from LLM Basics - 4, section 2. No GPU is needed.</p>
 <p>Write 10 pairs of Vietnamese sentences and their English translations: short and long, everyday and technical, with and without numbers. Here are three to start:</p>
 <pre class="output" data-lang="python"><code>PAIRS = [
     ("Hôm nay trời mưa rất to.", "It is raining very hard today."),
@@ -32,102 +31,109 @@ objectives:
     ("Giao hàng nhanh nhưng sản phẩm bị trầy xước.", "Delivery was fast but the product was scratched."),
 ]</code></pre>
 </section>
-<section class="chapter" id="section-2">
+<section class="chapter" id="section-2" data-level="must">
 <h2>2. Steps</h2>
-<ol>
-  <li>Count the tokens of every sentence with three tokenizers: OpenAI's <code>o200k_base</code> (with <code>tiktoken</code>), <code>Qwen/Qwen2.5-7B-Instruct</code> and <code>microsoft/Phi-3.5-mini-instruct</code> (with <code>AutoTokenizer</code>). For each tokenizer, compute the <strong>token tax</strong> = Vietnamese tokens ÷ English tokens.</li>
-  <li>Print the tokens of one Vietnamese word, such as <em>trầy xước</em>, for each tokenizer. Which tokenizer keeps Vietnamese syllables whole, and which one breaks them into bytes?</li>
-  <li>Write a function that reads a model config with <code>AutoConfig</code> and returns the <strong>KV cache bytes per token</strong>. Use it to fill a table for <code>Qwen/Qwen2.5-7B</code> at 4K, 32K and 128K tokens in 16-bit numbers.</li>
-  <li>Check your formula on a real model: run <code>Qwen/Qwen2.5-0.5B</code> on 4,096 tokens with <code>use_cache=True</code>, add up the size of the cache tensors, and compare with your prediction.</li>
-  <li>Ask <em>"Thủ đô của Việt Nam là gì?"</em> to <code>Qwen/Qwen2.5-0.5B</code> (base, plain text) and to <code>Qwen/Qwen2.5-0.5B-Instruct</code> (with its chat template). Use greedy decoding and 40 new tokens.</li>
-  <li>Write five lines: the token tax of each tokenizer, what it means for cost and context length, the KV cache memory at 128K, and what SFT and RLHF/DPO changed in the instruct model.</li>
-</ol>
-</section>
-<section class="chapter" id="section-3">
-<h2>3. Hints</h2>
+<div class="note">
+<p><strong>Useful APIs</strong></p>
 <ul>
-  <li>Count tokens with <code>tok.encode(text, add_special_tokens=False)</code>, so special tokens are not added to the count.</li>
-  <li><code>tok.tokenize()</code> on a byte-level tokenizer (Qwen, GPT) shows strange symbols like <code>áº§y</code>. These are UTF-8 bytes. To see readable pieces, decode one id at a time: <code>[tok.decode([i]) for i in ids]</code>.</li>
-  <li>KV cache per token = 2 (K and V) × layers × <strong>KV heads</strong> × head size × bytes per number. Use <code>num_key_value_heads</code>, not <code>num_attention_heads</code>: Qwen uses grouped-query attention, so it stores far fewer KV heads.</li>
-  <li>Head size is <code>head_dim</code> in the config, or <code>hidden_size // num_attention_heads</code> if there is no <code>head_dim</code>.</li>
-  <li>In recent <code>transformers</code> versions the cache is a <code>DynamicCache</code>. Each item in <code>cache.layers</code> has <code>.keys</code> and <code>.values</code> tensors.</li>
-  <li>A base model was only pretrained: it continues text the way the internet does. Do not use a chat template for it.</li>
+  <li><code>OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")</code>: a client for your local Ollama server (Setup - Ollama).</li>
+  <li><code>client.chat.completions.create(model=..., messages=[...], max_tokens=...)</code>: send messages, get one answer (Setup - Ollama).</li>
+  <li><code>r.usage.prompt_tokens</code>: how many tokens went in, chat template included (Setup - Ollama, LLM Basics - 4).</li>
+  <li><code>max_tokens=1</code>: stop after one answer token, so the call is fast and cheap (Setup - Ollama).</li>
+  <li>Modelfile with <code>PARAMETER num_ctx N</code> + <code>ollama create qwen-ctxN</code>: a named copy with a fixed window size (LLM Basics - 4).</li>
+  <li><code>ollama ps</code>: models in memory, with <code>SIZE</code> (memory used) and <code>CONTEXT</code> (window in use) (Setup - Ollama).</li>
+  <li><code>KV bytes = 2 × layers × kv_heads × head_dim × bytes_per_number × tokens</code>; <code>qwen2.5:1.5b</code> has 28 layers, 2 KV heads, head size 128 (LLM Basics - 4).</li>
 </ul>
+</div>
+<h3>Part 1: the token tax</h3>
+<ol>
+  <li>Write a function <code>count(text)</code> that sends <code>text</code> as the only <code>user</code> message to <code>qwen2.5:1.5b</code> and returns <code>r.usage.prompt_tokens</code>.</li>
+  <li>The count includes the chat template (role markers and Qwen's default system message). Measure this <strong>overhead</strong> once with a one-token text such as <code>"."</code>, and subtract it from every count.</li>
+  <li>For all 10 pairs, add up the Vietnamese tokens and the English tokens. The <strong>token tax</strong> = Vietnamese tokens ÷ English tokens.</li>
+  <li>If 1,000 requests in English cost $1, what would the same 1,000 requests in Vietnamese cost? How much less Vietnamese text fits in a 4,096-token window?</li>
+</ol>
+<details class="lab">
+  <summary>Hint for Part 1</summary>
+  <div class="demo"><p>Use <code>max_tokens=1</code>: you only need the input count, not an answer. The overhead for one message is the same for every text, so <code>count(text) - overhead</code> is the number of tokens of the text alone.</p></div>
+</details>
+<h3>Part 2: the KV cache</h3>
+<ol>
+  <li>Use the formula to predict the KV cache of <code>qwen2.5:1.5b</code> at 4,096 and at 32,768 tokens, in 16-bit numbers. Write down the <strong>difference</strong> in MiB.</li>
+  <li>Send one short message to <code>qwen-ctx4096</code>, then run <code>ollama ps</code> and note the <code>SIZE</code>.</li>
+  <li>Do the same with <code>qwen-ctx32768</code>. Compare the measured difference with your predicted one.</li>
+  <li>Do the same prediction for a bigger model (Qwen2.5-7B: 28 layers, 4 KV heads, head size 128) at 128K tokens. Would it fit next to the model weights on your machine?</li>
+</ol>
+<details class="lab">
+  <summary>Hint for Part 2</summary>
+  <div class="demo"><p>Compare the <strong>difference</strong> between the two sizes, not the sizes themselves: both include the same model weights (about 1 GB). <code>ollama ps</code> shows decimal GB (1 GB = 1,000,000,000 bytes), while your formula gives MiB (1 MiB = 1,048,576 bytes). If both copies are loaded at once, run <code>ollama stop qwen-ctx4096</code> before you load the second one, so you can read each size alone.</p></div>
+</details>
+<h3>Write it up</h3>
+<p>Write four lines: the token tax, what it means for cost and for how much text fits in the window, your predicted and measured KV cache difference, and whether a 7B model at 128K would fit on your machine.</p>
 </section>
-<section class="chapter" id="section-4">
-<h2>4. Check yourself</h2>
+<section class="chapter" id="section-3" data-level="must">
+<h2>3. Check yourself</h2>
 <p>You are done when you have:</p>
 <ul>
-  <li>a table with one row per tokenizer: Vietnamese tokens, English tokens, token tax;</li>
-  <li>a KV cache table for Qwen2.5-7B, and one measured number that matches your prediction;</li>
-  <li>the two outputs of the base and instruct models, and your explanation.</li>
+  <li>a token tax number from 10 pairs, with the template overhead removed;</li>
+  <li>a predicted and a measured KV cache difference that are close (within about 10–15%);</li>
+  <li>a sentence on what a long context costs in memory.</li>
 </ul>
-<p>What to expect (from one run on an RTX 4050 laptop):</p>
+<p>What to expect (example numbers; yours will differ):</p>
 <ul>
-  <li>The token tax was about 1.3× for <code>o200k_base</code> and Qwen, but about 2.4× for Phi-3.5, whose small 32K vocabulary breaks Vietnamese into bytes.</li>
-  <li>Qwen2.5-7B needs 56 KiB per token: about 0.22 GiB at 4K, 1.75 GiB at 32K and 7 GiB at 128K. That is more than many laptop GPUs have, and it comes on top of the model weights.</li>
-  <li>For Qwen2.5-0.5B, the prediction and the measurement were both 48.0 MiB at 4,096 tokens.</li>
-  <li>The base model continued the question like a news website title (<em>"- Tin tức - 24h.vn…"</em>). The instruct model answered <em>"Hà Nội"</em>, but then drifted into Chinese and made up facts. Such a tiny model has learned the answer format but still knows little. Keep this in mind for LLM Basics - 8.</li>
+  <li>The token tax with Qwen2.5 is usually between 1.3× and 1.6×. The same Vietnamese request costs more and fills the window faster.</li>
+  <li><code>qwen2.5:1.5b</code> needs 28 KiB per token: 112 MiB at 4,096 tokens and 896 MiB at 32,768 tokens, so the difference is 784 MiB (about 0.82 GB). <code>ollama ps</code> usually shows a slightly bigger difference, because Ollama also reserves some working memory that grows with the window.</li>
+  <li>Qwen2.5-7B needs 56 KiB per token, so 7 GiB at 128K tokens, on top of about 4.7 GB of weights. That is more than many laptops can give.</li>
 </ul>
 </section>
-<section class="chapter" id="section-5">
-<h2>5. Solution sketch</h2>
+<section class="chapter" id="section-4" data-level="must">
+<h2>4. Solution sketch</h2>
 <p>Try it yourself first. Open this only if you get stuck.</p>
 <details class="lab">
   <summary>Show a solution sketch</summary>
-<pre class="output" data-lang="python"><code>import tiktoken
-import torch
-from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+<pre class="output" data-lang="python"><code>from openai import OpenAI
 <span></span>
-# --- 1. Token tax ---
-openai_enc = tiktoken.get_encoding("o200k_base")
-hf = {name: AutoTokenizer.from_pretrained(name)
-      for name in ["Qwen/Qwen2.5-7B-Instruct", "microsoft/Phi-3.5-mini-instruct"]}
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 <span></span>
-def count(name: str, text: str) -&gt; int:
-    if name == "o200k_base":
-        return len(openai_enc.encode(text))
-    return len(hf[name].encode(text, add_special_tokens=False))
+# --- Part 1: token tax ---
+def count(text: str, model: str = "qwen2.5:1.5b") -&gt; int:
+    r = client.chat.completions.create(
+        model=model, messages=[{"role": "user", "content": text}], max_tokens=1)
+    return r.usage.prompt_tokens
 <span></span>
-for name in ["o200k_base", *hf]:
-    vi = sum(count(name, v) for v, _ in PAIRS)
-    en = sum(count(name, e) for _, e in PAIRS)
-    print(f"{name:34} vi={vi:4}  en={en:4}  tax={vi / en:.2f}x")
+overhead = count(".") - 1          # "." is one token; the rest is the chat template
+print("template overhead:", overhead, "tokens")
 <span></span>
-# --- 2. KV cache ---
-def kv_bytes_per_token(name: str, bytes_per_value: int = 2) -&gt; int:
-    c = AutoConfig.from_pretrained(name)
-    head_dim = getattr(c, "head_dim", None) or c.hidden_size // c.num_attention_heads
-    return 2 * c.num_hidden_layers * c.num_key_value_heads * head_dim * bytes_per_value
+vi = sum(count(v) - overhead for v, _ in PAIRS)
+en = sum(count(e) - overhead for _, e in PAIRS)
+print(f"vi={vi}  en={en}  tax={vi / en:.2f}x")
 <span></span>
-per_tok = kv_bytes_per_token("Qwen/Qwen2.5-7B")
-for n in [4_096, 32_768, 131_072]:
-    print(f"{n:&gt;7} tokens -&gt; {n * per_tok / 2**30:.2f} GiB")
+# --- Part 2: KV cache prediction ---
+def kv_cache_bytes(layers, kv_heads, head_dim, tokens, bytes_per_number=2):
+    return 2 * layers * kv_heads * head_dim * bytes_per_number * tokens
 <span></span>
-name, n = "Qwen/Qwen2.5-0.5B", 4_096
-model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float16).to("cuda")
-ids = torch.randint(100, 20_000, (1, n), device="cuda")   # random tokens are fine here
-with torch.no_grad():
-    cache = model(ids, use_cache=True).past_key_values
-measured = sum(l.keys.numel() * l.keys.element_size() + l.values.numel() * l.values.element_size()
-               for l in cache.layers)
-print(f"predicted {n * kv_bytes_per_token(name) / 2**20:.1f} MiB, measured {measured / 2**20:.1f} MiB")
+qwen = dict(layers=28, kv_heads=2, head_dim=128)
+small = kv_cache_bytes(**qwen, tokens=4_096)
+big = kv_cache_bytes(**qwen, tokens=32_768)
+print(f"4K: {small / 2**20:.0f} MiB, 32K: {big / 2**20:.0f} MiB, "
+      f"difference: {(big - small) / 2**20:.0f} MiB = {(big - small) / 1e9:.2f} GB")
 <span></span>
-# --- 3. Base vs. instruct ---
-QUESTION = "Thủ đô của Việt Nam là gì?"
+qwen7b = dict(layers=28, kv_heads=4, head_dim=128)
+print(f"Qwen2.5-7B at 128K: {kv_cache_bytes(**qwen7b, tokens=131_072) / 2**30:.1f} GiB")
 <span></span>
-def generate(name: str, use_chat: bool) -&gt; str:
-    tok = AutoTokenizer.from_pretrained(name)
-    model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float16).to("cuda")
-    text = (tok.apply_chat_template([{"role": "user", "content": QUESTION}],
-                                    tokenize=False, add_generation_prompt=True)
-            if use_chat else QUESTION)
-    ids = tok(text, return_tensors="pt").to("cuda")
-    out = model.generate(**ids, max_new_tokens=40, do_sample=False)
-    return tok.decode(out[0, ids["input_ids"].shape[1]:], skip_special_tokens=True)
-<span></span>
-print("BASE    :", generate("Qwen/Qwen2.5-0.5B", use_chat=False))
-print("INSTRUCT:", generate("Qwen/Qwen2.5-0.5B-Instruct", use_chat=True))</code></pre>
-<p>On a machine without a GPU, change <code>"cuda"</code> to <code>"cpu"</code> and <code>torch.float16</code> to <code>torch.float32</code>. It is slower but works for these small models.</p>
+# load each window copy once, then read ollama ps in a terminal
+for model in ["qwen-ctx4096", "qwen-ctx32768"]:
+    client.chat.completions.create(
+        model=model, messages=[{"role": "user", "content": "Hi"}], max_tokens=1)</code></pre>
+<p>Example output, with the 10 pairs from one run; yours will differ. Run the code and compare.</p>
+<pre class="output" data-lang="text"><code>template overhead: 30 tokens
+vi=212  en=147  tax=1.44x
+4K: 112 MiB, 32K: 896 MiB, difference: 784 MiB = 0.82 GB
+Qwen2.5-7B at 128K: 7.0 GiB</code></pre>
+<p>Then, in a terminal (example output):</p>
+<pre class="output" data-lang="shellsession"><code>$ ollama ps
+NAME                    ID              SIZE      PROCESSOR    CONTEXT    UNTIL
+qwen-ctx32768:latest    66eb39c3ce59    2.1 GB    100% GPU     32768      4 minutes from now
+qwen-ctx4096:latest     0fb13e640188    1.2 GB    100% GPU     4096       4 minutes from now</code></pre>
+<p>Here the measured difference is 2.1 − 1.2 = 0.9 GB, close to the predicted 0.82 GB. The small extra is Ollama's working memory, which also grows with the window. On a Mac, <code>PROCESSOR</code> shows GPU because Apple chips share memory between the CPU and the GPU.</p>
 </details>
 </section>

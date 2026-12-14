@@ -9,7 +9,7 @@ label: "Big exercise - Part A"
 tags:
   - "LLM Basics"
 readingTime: 8
-intro: "This big exercise uses everything from Part A (LLM Basics - 1 to 15). You choose one real task, test three models on it from every angle you have learned, and write a <strong>report card</strong> that recommends one model. There is no answer key: the requirements and hints below are your guide. Plan for 6 to 10 hours."
+intro: "<strong>Do this after Big exercise B</strong> (the support inbox agent), when you need to choose the right model for your own agent. This big exercise uses everything from Part A (LLM Basics - 1 to 15). You choose one real task, test three models on it from every angle you have learned, and write a <strong>report card</strong> that recommends one model. There is no answer key: the requirements and hints below are your guide. Plan for 6 to 10 hours."
 objectives:
   - "Build a small, repeatable test set and test script for one task."
   - "Compare models on quality, consistency, confidence, hallucination, speed and cost."
@@ -20,6 +20,7 @@ objectives:
       <h2>1. The goal</h2>
       <p>Pick <strong>one</strong> task you care about where the input is in Vietnamese. Some ideas:</p>
       <ul>
+        <li><strong>Recommended:</strong> the classification or extraction step of your support inbox agent from Big exercise B. Then the report card tells you which model your agent should use.</li>
         <li>Sort customer messages into categories.</li>
         <li>Answer questions about a short product manual or policy text.</li>
         <li>Summarize Vietnamese news articles in English.</li>
@@ -34,10 +35,10 @@ objectives:
         <li><strong>Models.</strong> At least three: one closed model through an API, and two open models of different sizes running locally (Ollama or llama.cpp). vLLM is optional. (LLM Basics - 11, 12, 13)</li>
         <li><strong>Tokens.</strong> Count the tokens of your inputs in Vietnamese and in an English translation, with at least two different tokenizers. Show how this changes cost and context use. (LLM Basics - 1)</li>
         <li><strong>Quality.</strong> Score every model on the full test set with the same prompt.</li>
-        <li><strong>Sampling and consistency.</strong> Run each model at temperature 0 and at temperature 0.8 (3 samples per input). Report how often the answer changes and which setting scores better. (LLM Basics - 6 and 9)</li>
-        <li><strong>Confidence.</strong> For at least one model that returns logprobs, check whether low confidence matches wrong answers. If no model gives logprobs, say so and explain what you would do instead. (LLM Basics - 10)</li>
-        <li><strong>Hallucination.</strong> On the 5 trap inputs, count how often each model invents an answer and how often it says it does not know. Try one prompt change that reduces invention. (LLM Basics - 8)</li>
-        <li><strong>Speed and cost.</strong> Median and p95 latency, time to first token, tokens per second, and cost per 1,000 requests for every model. (LLM Basics - 7 and 14)</li>
+        <li><strong>Sampling and consistency.</strong> Run each model at temperature 0 and at temperature 0.8 (3 samples per input). Report how often the answer changes and which setting scores better. (LLM Basics - 5 and 9)</li>
+        <li><strong>Confidence.</strong> For at least one model that returns logprobs, check whether low confidence matches wrong answers. If no model gives logprobs, say so and explain what you would do instead. (LLM Basics - 9)</li>
+        <li><strong>Hallucination.</strong> On the 5 trap inputs, count how often each model invents an answer and how often it says it does not know. Try one prompt change that reduces invention. (LLM Basics - 7)</li>
+        <li><strong>Speed and cost.</strong> Median and p95 latency, time to first token, tokens per second, and cost per 1,000 requests for every model. (LLM Basics - 6 and 14)</li>
         <li><strong>Long input.</strong> One test with an input close to the context limit of a local model. Note what happens to memory, speed and quality. (LLM Basics - 4)</li>
         <li><strong>Recommendation.</strong> One page: the chosen model and settings, the evidence, the main risks, and what would make you change the choice. (LLM Basics - 15)</li>
       </ol>

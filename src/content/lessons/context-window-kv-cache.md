@@ -200,7 +200,7 @@ qwen2.5:1.5b    65ec06548149    1.2 GB    100% GPU     4096       llamacpp    4 
 <p>Every answer from an LLM is made in two phases. Think of a student in an exam:</p>
 <ol>
   <li><strong>Prefill = reading the question.</strong> The model reads your whole prompt. It already has every prompt token, so it can process them <strong>all at the same time</strong>, in parallel on the GPU. This is fast per token, but a longer prompt still takes longer.</li>
-  <li><strong>Decode = writing the answer.</strong> The model writes the answer <strong>one token at a time</strong> (LLM Basics - 2). It cannot write the second token before it has chosen the first one, because each new token depends on all the tokens before it. So these steps must happen one after another.</li>
+  <li><strong>Decode = writing the answer.</strong> The model writes the answer <strong>one token at a time</strong> (the optional LLM Basics - 2 shows why). It cannot write the second token before it has chosen the first one, because each new token depends on all the tokens before it. So these steps must happen one after another.</li>
 </ol>
 <p>The user feels the two phases as two different things:</p>
 <ul>
@@ -233,7 +233,8 @@ qwen2.5:1.5b    65ec06548149    1.2 GB    100% GPU     4096       llamacpp    4 
   <figcaption>Figure 2. A long prompt makes the wait before the first token longer. After that, the answer comes at the same speed.</figcaption>
 </figure>
 <h3>See the two phases with your local model</h3>
-<p>We stream an answer (LLM Basics - 7) and print the time when each token arrives. We do it twice: with a very short prompt and with a long one (about 9,500 tokens). This uses the <code>client</code> from section 1, step 1, and the <code>qwen-ctx16384</code> model copy from step 4, because the long prompt does not fit in the default 4,096-token window.</p>
+<p>We <strong>stream</strong> an answer and print the time when each token arrives. We do it twice: with a very short prompt and with a long one (about 9,500 tokens). This uses the <code>client</code> from section 1, step 1, and the <code>qwen-ctx16384</code> model copy from step 4, because the long prompt does not fit in the default 4,096-token window.</p>
+<p class="note"><strong>Streaming in short.</strong> Normally the API waits until the whole answer is ready and sends it at once. With <code>stream=True</code>, it sends the answer in small pieces called <em>chunks</em>, as soon as each token is made. You read them in a <code>for</code> loop, and the new text of each chunk is in <code>chunk.choices[0].delta.content</code>. <code>stream_options={"include_usage": True}</code> adds the token counts to the last chunk. You first used this in <a href="../setup-openai-api/#section-5">Setup - OpenAI API, section 5</a>; LLM Basics - 6 explains it in more depth.</p>
 <pre class="output" data-lang="python"><code>import random
 import time
 <span></span>
@@ -580,12 +581,12 @@ qwen-ctx16384  tokens the model saw= 7933  answer='4817'</code></pre>
 <p>What happened:</p>
 <ul>
   <li>The prompt is about <strong>7,900 tokens</strong>. With a 4,096-token window, Ollama kept only the <strong>last 2,050 tokens</strong> (about half the window, so there is room left for the answer). The first line, with the secret, was thrown away.</li>
-  <li>There was <strong>no error</strong>. The model simply never saw the secret, so it <strong>made one up</strong>: “597”. This is a hallucination caused by the context window (LLM Basics - 8).</li>
+  <li>There was <strong>no error</strong>. The model simply never saw the secret, so it <strong>made one up</strong>: “597”. This is a hallucination caused by the context window (LLM Basics - 7).</li>
   <li>With a 16,384-token window, everything fits and the answer is right.</li>
 </ul>
 <p class="note"><code>usage.prompt_tokens</code> is the number of prompt tokens the model actually read. If it is much smaller than you expect, your prompt was cut. A cloud API such as OpenAI's does not cut silently: it returns an error when the prompt is too long.</p>
 <h3>Experiment 2: prefill and decode</h3>
-<p>We stream the answer (LLM Basics - 7) and measure two things: the <strong>time to the first token</strong>, which is mostly the <strong>prefill</strong> (reading the prompt), and the <strong>decode speed</strong> after that (writing the answer). We make the prompt longer and longer and ask for 50 output tokens each time:</p>
+<p>We stream the answer (see "Streaming in short" in section 2) and measure two things: the <strong>time to the first token</strong>, which is mostly the <strong>prefill</strong> (reading the prompt), and the <strong>decode speed</strong> after that (writing the answer). We make the prompt longer and longer and ask for 50 output tokens each time:</p>
 <pre class="output" data-lang="python"><code>import time
 <span></span>
 def timed(prompt, model, max_tokens=50):
@@ -677,7 +678,7 @@ prompt 7927 | from cache 7917 | first token after 0.027s | 'The secret code is 4
 </ol>
 <p>When you are done, you can delete the copies with <code>ollama rm qwen-ctx256</code> (and the others). The shared weights stay for <code>qwen2.5:1.5b</code>.</p>
 </section>
-<section class="chapter" id="section-7">
+<section class="chapter" id="section-7" data-level="must">
 <h2>Key takeaways</h2>
 <ul>
   <li>The <strong>context window</strong> is the token limit for input + output together.</li>

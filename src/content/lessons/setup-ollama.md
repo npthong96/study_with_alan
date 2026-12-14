@@ -191,8 +191,8 @@ print([m.id for m in client.models.list().data])      # models you have pulled</
     <tr><td><code>client.chat.completions.create(...)</code></td><td>Calls <code>POST /v1/chat/completions</code>: sends a conversation and gets the model's next message. It is the main call you will use in every lesson.</td></tr>
     <tr><td><code>model</code></td><td>Which model answers, for example <code>"qwen2.5:1.5b"</code>.</td></tr>
     <tr><td><code>messages</code></td><td>The conversation, as a list of <code>{"role", "content"}</code>. <code>system</code> sets the rules and style; <code>user</code> is the question; <code>assistant</code> holds earlier answers in a longer chat.</td></tr>
-    <tr><td><code>temperature</code></td><td>How random the answer is. <code>0</code> picks the most likely token each time (LLM Basics - 6).</td></tr>
-    <tr><td><code>max_tokens</code></td><td>The longest answer allowed, in tokens. The model stops there even in the middle of a sentence (LLM Basics - 7).</td></tr>
+    <tr><td><code>temperature</code></td><td>How random the answer is. <code>0</code> picks the most likely token each time (LLM Basics - 5).</td></tr>
+    <tr><td><code>max_tokens</code></td><td>The longest answer allowed, in tokens. The model stops there even in the middle of a sentence (LLM Basics - 6).</td></tr>
   </tbody>
 </table>
 <h3>Step 4: read the answer</h3>
@@ -232,11 +232,11 @@ for t in r.choices[0].logprobs.content[0].top_logprobs:
 <table>
   <thead><tr><th>Code</th><th>What it does</th></tr></thead>
   <tbody>
-    <tr><td><code>logprobs=True</code>, <code>top_logprobs=2</code></td><td>Also return the log-probability of each answer token and of the 2 most likely tokens at each step: a measure of how sure the model was (LLM Basics - 10).</td></tr>
+    <tr><td><code>logprobs=True</code>, <code>top_logprobs=2</code></td><td>Also return the log-probability of each answer token and of the 2 most likely tokens at each step: a measure of how sure the model was (LLM Basics - 9).</td></tr>
     <tr><td><code>r.choices[0].logprobs.content[0].top_logprobs</code></td><td>The top tokens for the <em>first</em> answer token. Each item has <code>.token</code> (the text) and <code>.logprob</code> (0 = certain; more negative = less likely).</td></tr>
   </tbody>
 </table>
-<p>A small surprise from our test: <code>qwen2.5:1.5b</code> answered <strong>“No”</strong> to “Is Hanoi in Vietnam?”, and was confident about it: “No” had a log-probability of about −0.1, “Yes” about −2. Small models are fast, but check their facts (LLM Basics - 8).</p>
+<p>A small surprise from our test: <code>qwen2.5:1.5b</code> answered <strong>“No”</strong> to “Is Hanoi in Vietnam?”, and was confident about it: “No” had a log-probability of about −0.1, “Yes” about −2. Small models are fast, but check their facts (LLM Basics - 7).</p>
 </section>
 <section class="chapter" id="section-7">
 <h2>7. The ollama Python library (optional)</h2>
@@ -414,7 +414,7 @@ ollama rm qwen2.5:14b          # delete one model (you can pull it again later)<
   <div class="demo"><p>The example answers are <code>assistant</code> messages you write yourself, for example <code>{"role": "user", "content": "Giao hàng nhanh, rất hài lòng"}</code> followed by <code>{"role": "assistant", "content": "positive"}</code>. Count how many answers are exactly one of the three words.</p></div>
 </details>
 <h4>Exercise 4: same question, different answers</h4>
-<p>Ask "Suggest a name for a coffee shop in Hanoi." five times with <code>temperature=0</code>, then five times with <code>temperature=1.2</code>. How many different answers do you get each time? When would you want each setting (LLM Basics - 6)?</p>
+<p>Ask "Suggest a name for a coffee shop in Hanoi." five times with <code>temperature=0</code>, then five times with <code>temperature=1.2</code>. How many different answers do you get each time? When would you want each setting (LLM Basics - 5)?</p>
 <details class="lab">
   <summary>Hint</summary>
   <div class="demo"><p>Collect the answers in a Python <code>set</code>; its length is the number of different answers. Use a small <code>max_tokens</code>, such as 20, to keep it fast.</p></div>

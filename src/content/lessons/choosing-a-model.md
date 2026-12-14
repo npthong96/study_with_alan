@@ -74,7 +74,7 @@ quiz:
   <tbody>
     <tr><td>Data rules</td><td>May this data leave our network? Which country must it stay in? Does the provider use API data for training (check its policy)? If data must stay in-house, you need an open model (LLM Basics - 11).</td></tr>
     <tr><td>Budget</td><td>Requests per day × tokens per request × price. Is it within budget at 10× the traffic?</td></tr>
-    <tr><td>Latency</td><td>What p95 TTFT and total time can users accept? Reasoning models may be too slow (LLM Basics - 5).</td></tr>
+    <tr><td>Latency</td><td>What p95 TTFT and total time can users accept? Reasoning models may be too slow (LLM Basics - 10).</td></tr>
     <tr><td>Language</td><td>How good is it in Vietnamese? How many tokens does Vietnamese text cost with its tokenizer (LLM Basics - 1)?</td></tr>
     <tr><td>Context length</td><td>Do your prompts and documents fit, with room for the answer?</td></tr>
     <tr><td>Features</td><td>Do you need images, tools/function calling, JSON output, logprobs, or fine-tuning?</td></tr>
@@ -101,7 +101,7 @@ quiz:
 <h2>5. Common good patterns</h2>
 <ul>
   <li><strong>Start strong, then go cheaper.</strong> Build the first version with a top model to learn what "good" looks like. Then test whether a cheaper model reaches the same score.</li>
-  <li><strong>Routing (cascade).</strong> Send easy requests to a small model and hard ones to a big one. Use a simple rule or the small model's confidence (LLM Basics - 10) to decide.</li>
+  <li><strong>Routing (cascade).</strong> Send easy requests to a small model and hard ones to a big one. Use a simple rule or the small model's confidence (LLM Basics - 9) to decide.</li>
   <li><strong>Keep the model swappable.</strong> Call models through one small function or an OpenAI-compatible client, so changing models is one line, not a rewrite.</li>
   <li><strong>Re-test regularly.</strong> New models appear often. With a fixed test set, checking a new one takes minutes.</li>
 </ul>

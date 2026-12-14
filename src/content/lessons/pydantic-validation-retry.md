@@ -61,7 +61,7 @@ quiz:
       <p>In the last lesson (LLM in Practice - 6) a JSON schema fixed the <em>shape</em> of the output. That is a big step, but four kinds of problems are still left:</p>
       <ul>
         <li><strong>The provider is not strict.</strong> JSON mode, older APIs, some local servers and some schema keywords give no full guarantee.</li>
-        <li><strong>The output is cut off.</strong> If <code>max_tokens</code> is reached, you get half a JSON object (LLM Basics - 7).</li>
+        <li><strong>The output is cut off.</strong> If <code>max_tokens</code> is reached, you get half a JSON object (LLM Basics - 6).</li>
         <li><strong>The values break your rules.</strong> A quantity of −2, an invoice date next year, or a total that is not the sum of the items. A schema cannot see this.</li>
         <li><strong>The model refuses.</strong> Some APIs return a refusal message instead of the object.</li>
       </ul>

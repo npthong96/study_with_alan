@@ -3,7 +3,7 @@ title: "Stop Sequences, Max Tokens and Streaming Output"
 description: "How an LLM knows when to stop, what max tokens and stop sequences do, how to check why output ended, and how streaming works."
 date: 2026-12-11
 topic: "LLM Basics"
-num: 7
+num: 6
 tags:
   - "LLM Basics"
 readingTime: 15
@@ -59,7 +59,7 @@ quiz:
       <section class="chapter" id="section-1">
       <h2>1. Three ways to stop</h2>
       <ol>
-        <li><strong>End token.</strong> The model itself predicts a special token that means "my turn is finished" (often called EOS, or end-of-turn). It learned this from the chat template during SFT (LLM Basics - 3). This is the normal, clean ending.</li>
+        <li><strong>End token.</strong> The model itself predicts a special token that means "my turn is finished" (often called EOS, or end-of-turn). It learned this during instruction training, when it saw many chats in this template (SFT; see the optional LLM Basics - 3). This is the normal, clean ending.</li>
         <li><strong>Max tokens.</strong> You set a limit on how many tokens the model may write. When it reaches the limit, generation stops, even in the middle of a word or sentence.</li>
         <li><strong>Stop sequence.</strong> You give one or more strings, for example <code>"\n\n"</code> or <code>"&lt;/answer&gt;"</code>. When the output would contain one, generation stops. The stop string itself is usually <em>not</em> included in the output.</li>
       </ol>

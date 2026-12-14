@@ -56,7 +56,7 @@ quiz:
     explanation: "The two forms have different bytes, so they can become different tokens. Normalizing (usually to NFC) keeps things consistent."
 ---
 
-<section class="chapter" id="section-1">
+<section class="chapter" id="section-1" data-level="must">
 <h2>1. What is a token?</h2>
 <p>A neural network works with numbers, not text. So before an LLM can read a sentence, we must cut the text into small pieces and give each piece a number. Each piece is a <strong>token</strong>. The list of all pieces the model knows is the <strong>vocabulary</strong>. Modern LLMs often have a vocabulary of about 32,000 to 200,000 tokens.</p>
 <figure class="figure">
@@ -98,7 +98,7 @@ quiz:
 </table>
 <p>LLMs use subword tokens. For example, a common word like <code>the</code> is one token, but a rare word like <code>tokenization</code> may become <code>token</code> + <code>ization</code>.</p>
 </section>
-<section class="chapter" id="section-2">
+<section class="chapter" id="section-2" data-level="nice">
 <h2>2. BPE: Byte Pair Encoding</h2>
 <p>BPE learns the vocabulary from a large amount of text. The idea is very simple:</p>
 <ol>
@@ -110,7 +110,7 @@ quiz:
 <p>Later, when the tokenizer reads new text, it applies the same merges in the same order.</p>
 <p>Notice: after a few merges, very common words like <code>low</code> and <code>newest</code> become single tokens, but rarer words stay in pieces. This is exactly how real tokenizers work, just with billions of words instead of a few.</p>
 </section>
-<section class="chapter" id="section-3">
+<section class="chapter" id="section-3" data-level="nice">
 <h2>3. SentencePiece and byte-level BPE</h2>
 <p>Real tokenizers add two useful ideas on top of BPE:</p>
 <ul>
@@ -118,7 +118,7 @@ quiz:
   <li><strong>Byte-level BPE</strong> (used by GPT models) starts from <em>bytes</em>, not characters. Any text in any language is just a list of bytes, so there is never an "unknown" token.</li>
 </ul>
 </section>
-<section class="chapter" id="section-4">
+<section class="chapter" id="section-4" data-level="must">
 <h2>4. Why Vietnamese uses more tokens</h2>
 <p>The same meaning often needs more tokens in Vietnamese than in English. There are three main reasons:</p>
 <ol>
@@ -136,7 +136,7 @@ quiz:
 </ul>
 <p>Newer models with larger vocabularies (for example 150,000+ tokens) usually handle Vietnamese better. When you choose a model, it is worth testing its token count on your own Vietnamese data.</p>
 </section>
-<section class="chapter" id="section-5">
+<section class="chapter" id="section-5" data-level="must">
 <h2>Key takeaways</h2>
 <ul>
   <li>LLMs read <strong>tokens</strong>, small pieces of text that each map to a number.</li>

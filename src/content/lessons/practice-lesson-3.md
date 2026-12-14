@@ -36,7 +36,7 @@ objectives:
       <h2>2. Steps</h2>
       <ol>
         <li>Pull both models with Ollama and check they answer (LLM Basics - 12).</li>
-        <li>Write one function that sends a prompt with <code>stream=True</code> and records: time to first token, number of output tokens, output speed (tokens per second) and total time (LLM Basics - 7 and 14).</li>
+        <li>Write one function that sends a prompt with <code>stream=True</code> and records: time to first token, number of output tokens, output speed (tokens per second) and total time (LLM Basics - 6 and 14).</li>
         <li>Run all 10 reviews on each model with <code>temperature=0</code>. Report the <strong>median</strong> of each number.</li>
         <li>Read the 20 summaries and give each a quality score: 2 = good, 1 = usable, 0 = wrong.</li>
         <li>For the API model (or with a price you look up), estimate the cost of <strong>1,000 requests</strong> from your average input and output tokens (LLM Basics - 14).</li>

@@ -56,32 +56,11 @@ quiz:
     explanation: "Layers on the GPU run fast; layers left on the CPU are slower. -ngl 99 means 'all layers'."
 ---
 
-      <section class="chapter" id="section-1">
-      <h2>1. Ollama: the quick start</h2>
-      <p>Ollama downloads models, manages them, and runs a local server. After installing it from ollama.com:</p>
-<pre class="output" data-lang="bash"><code># chat in the terminal (downloads the model the first time)
-ollama run qwen2.5:7b
-<span></span>
-# list your downloaded models
-ollama list
-<span></span>
-# call the local REST API (port 11434)
-curl http://localhost:11434/api/generate -d '{
-  "model": "qwen2.5:7b",
-  "prompt": "Explain the KV cache in one sentence.",
-  "stream": false
-}'</code></pre>
-      <p>Ollama also offers an <strong>OpenAI-compatible</strong> endpoint, so the same Python code you saw in LLM Basics - 7 works with a local model:</p>
-<pre class="output" data-lang="python"><code>from openai import OpenAI
-<span></span>
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")  # key is not checked
-reply = client.chat.completions.create(
-    model="qwen2.5:7b",
-    messages=[{"role": "user", "content": "Xin chào! Hãy giới thiệu ngắn về bạn."}],
-)
-print(reply.choices[0].message.content)</code></pre>
+      <section class="chapter" id="section-1" data-level="must">
+      <h2>1. Ollama: a quick recall</h2>
+      <p>You already installed Ollama and called it from Python in <a href="../setup-ollama/">Setup - Ollama</a>. The three things you use most are <code>ollama pull</code> (download a model), <code>ollama list</code> (models on disk) and <code>ollama ps</code> (models in memory), plus the OpenAI-compatible API at <code>http://localhost:11434/v1</code>. This lesson is about what comes next: other tools, smaller models through quantization, and whether a model fits on your machine.</p>
       </section>
-      <section class="chapter" id="section-2">
+      <section class="chapter" id="section-2" data-level="nice">
       <h2>2. llama.cpp: more control</h2>
       <p>llama.cpp is a C/C++ engine that runs models on CPUs, NVIDIA and AMD GPUs, and Apple Silicon. It uses <strong>GGUF</strong> files: one file that holds the (usually quantized) weights, the tokenizer and the chat template.</p>
 <pre class="output" data-lang="bash"><code># one-off generation from a local GGUF file
@@ -101,7 +80,7 @@ llama-server -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M -ngl 99 -c 8192 --port 808
         </tbody>
       </table>
       </section>
-      <section class="chapter" id="section-3">
+      <section class="chapter" id="section-3" data-level="must">
       <h2>3. Quantization</h2>
       <p>A 7B model in 16-bit numbers needs about 14 GB just for the weights. <strong>Quantization</strong> stores the weights with fewer bits, for example 4 bits, so the model becomes about 3–4× smaller and faster to read from memory. Common GGUF types:</p>
       <table>
@@ -117,14 +96,14 @@ llama-server -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M -ngl 99 -c 8192 --port 808
       <p>A useful rule: a <em>bigger model at 4 bits</em> is often better than a <em>smaller model at 16 bits</em> using the same memory. Below about 4 bits, quality drops faster.</p>
       <p>CV comparison: this is the same idea as INT8 quantization of a detector with TensorRT: smaller and faster, with a small accuracy cost that you should measure on your own data.</p>
       </section>
-      <section class="chapter" id="section-4">
+      <section class="chapter" id="section-4" data-level="must">
       <h2>4. Will it fit, and how fast will it be?</h2>
       <p><strong>Memory</strong> ≈ weights (parameters × bits ÷ 8) + KV cache (LLM Basics - 4) + about 0.5–1 GB extra.</p>
       <p><strong>Speed:</strong> writing each token needs to read all the weights from memory once. So generation speed is usually limited by <em>memory bandwidth</em>, not by compute:</p>
       <p class="note" style="text-align:center"><code>max tokens per second ≈ memory bandwidth ÷ size of the weights</code></p>
       <p>This is an upper limit; real speed is often 50–80% of it. For Mixture-of-Experts models, use the size of the <em>active</em> weights for speed, but the total size for memory.</p>
       </section>
-      <section class="chapter" id="section-5">
+      <section class="chapter" id="section-5" data-level="must">
       <h2>Key takeaways</h2>
       <ul>
         <li><strong>Ollama</strong> is the easiest way to run local models; <strong>llama.cpp</strong> gives full control. Both offer an OpenAI-compatible API.</li>

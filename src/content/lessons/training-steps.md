@@ -4,10 +4,11 @@ description: "How an LLM goes from a text predictor to a helpful assistant: pret
 date: 2026-12-11
 topic: "LLM Basics"
 num: 3
+optional: true
 tags:
   - "LLM Basics"
 readingTime: 15
-intro: "A chat model like ChatGPT or Claude is not trained in one go. It is built in steps. First it learns language from a huge amount of text. Then it learns to follow instructions. Finally it learns which answers people prefer. This lesson walks through each step."
+intro: "<strong>Optional.</strong> This page is about how models are trained. You can skip it and still build agents; read it when you want to go deeper. A chat model like ChatGPT or Claude is not trained in one go. It is built in steps. First it learns language from a huge amount of text. Then it learns to follow instructions. Finally it learns which answers people prefer. This lesson walks through each step."
 objectives:
   - "Name the three main training steps and what each one adds."
   - "Explain the difference between a base model and a chat (instruct) model."
@@ -56,7 +57,7 @@ quiz:
     explanation: "The Instruct version went through SFT and preference tuning, so it follows instructions and uses the chat format."
 ---
 
-      <section class="chapter" id="section-1">
+      <section class="chapter" id="section-1" data-level="nice">
       <h2>1. The big picture</h2>
       <figure class="figure">
         <svg id="steps" viewBox="0 0 660 200" role="img" aria-labelledby="steps-title">
@@ -95,13 +96,13 @@ quiz:
       </figure>
       <p>If you work in Computer Vision, this should feel familiar. Pretraining is like training a backbone on a huge dataset (ImageNet, or self-supervised learning). SFT is like fine-tuning that backbone on your own labeled detection data. Preference tuning has no common CV version, and it is the newest idea here.</p>
       </section>
-      <section class="chapter" id="section-2">
+      <section class="chapter" id="section-2" data-level="nice">
       <h2>2. Pretraining: learn the language</h2>
       <p>In pretraining, the model reads a huge amount of text (web pages, books, code, papers) and learns one task: <strong>predict the next token</strong>. You saw this task in LLM Basics - 2. Modern models train on many trillions of tokens. For example, Meta trained Llama 3 on more than 15 trillion tokens.</p>
       <p>No labels are needed, because the text itself is the answer. This step uses most of the total compute and can cost millions of dollars.</p>
       <p>The result is a <strong>base model</strong>. It knows a lot about language and the world, but it only <em>continues text</em>. It does not know that it should answer you. Ask a base model "What is the capital of France?" and it may continue with more questions, like a quiz list, instead of answering.</p>
       </section>
-      <section class="chapter" id="section-3">
+      <section class="chapter" id="section-3" data-level="nice">
       <h2>3. SFT: learn to follow instructions</h2>
       <p><strong>Supervised fine-tuning (SFT)</strong> trains the base model on examples of good conversations. Each example has an instruction and a good answer, often written or checked by people:</p>
       <pre class="output" data-lang="text">&lt;user&gt; Summarize this email in one sentence: ...
@@ -109,7 +110,7 @@ quiz:
       <p>The task is still next-token prediction, but now only on the assistant's part. The loss is usually computed only on the answer tokens, not on the user's tokens. SFT data is much smaller than pretraining data (often thousands to a few million examples), but quality matters a lot.</p>
       <p>The special markers like <code>&lt;user&gt;</code> and <code>&lt;assistant&gt;</code> are called the <strong>chat template</strong>. Each model family has its own template. If you use the wrong one, the model behaves badly.</p>
       </section>
-      <section class="chapter" id="section-4">
+      <section class="chapter" id="section-4" data-level="nice">
       <h2>4. Preference tuning: learn what people prefer</h2>
       <p>After SFT the model follows instructions, but it may still give answers that are too long, unsafe, rude, or simply worse than they could be. It is hard to <em>write</em> the perfect answer, but it is easy for a person to <em>compare</em> two answers and pick the better one. Preference tuning uses this.</p>
       <h3>RLHF: Reinforcement Learning from Human Feedback</h3>
@@ -128,10 +129,10 @@ quiz:
       <h3>Other methods you will see</h3>
       <ul>
         <li><strong>RLAIF / Constitutional AI:</strong> an AI model, guided by written rules, makes the preference choices instead of people.</li>
-        <li><strong>RL with verifiable rewards:</strong> for math or code, the reward is simply "is the answer correct?" or "do the tests pass?". This is how reasoning models are trained. You will see it in LLM Basics - 5.</li>
+        <li><strong>RL with verifiable rewards:</strong> for math or code, the reward is simply "is the answer correct?" or "do the tests pass?". This is how reasoning models are trained. You will see it in LLM Basics - 10.</li>
       </ul>
       </section>
-      <section class="chapter" id="section-5">
+      <section class="chapter" id="section-5" data-level="nice">
       <h2>5. Summary table</h2>
       <table>
         <thead><tr><th>Step</th><th>Data</th><th>What the model learns</th><th>Result</th></tr></thead>
@@ -143,7 +144,7 @@ quiz:
       </table>
       <p>On sites like Hugging Face you often see two versions of an open model, for example <code>Llama-3.1-8B</code> (base) and <code>Llama-3.1-8B-Instruct</code> (after SFT and preference tuning). For a chatbot or an agent you almost always want the <em>Instruct</em> version. The base version is useful if you want to do your own fine-tuning.</p>
       </section>
-      <section class="chapter" id="section-6">
+      <section class="chapter" id="section-6" data-level="must">
       <h2>Key takeaways</h2>
       <ul>
         <li>LLMs are trained in steps: <strong>pretraining → SFT → preference tuning</strong>.</li>

@@ -1,11 +1,13 @@
 ---
-// The AI agent path: every page in the order to study it, setup guides mixed in.
+// The AI agent path: every page in the order to study it, grouped by part and unit.
 import LessonLabel from "../components/LessonLabel.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getPath, lessonUrl } from "../lib/site";
+import { getPathParts, lessonUrl } from "../lib/site";
 
-const intro = "Every page on this site, in the order to study it. Theory and hands-on setup take turns. Start at the top and go down.";
-const lessons = await getPath();
+const intro = "Every page on this site, in the order to study it, grouped into parts and units. Start at the top and go down; pages marked “Optional” go deeper and can be skipped.";
+const parts = await getPathParts();
+const count = (p: (typeof parts)[number]) =>
+  p.units.reduce((n, u) => n + u.lessons.length, 0) + p.projects.length;
 ---
 <BaseLayout title="AI Agent Path" description={intro}>
   <div class="home">
@@ -13,12 +15,55 @@ const lessons = await getPath();
       <h1>AI Agent Path</h1>
       <p>{intro}</p>
     </header>
-    <ol class="path-list">
-      {lessons.map((l) => (
-        <li>
-          <a href={lessonUrl(l)}><LessonLabel lesson={l} /> {l.data.title}</a>
-        </li>
-      ))}
-    </ol>
+    {parts.map((p) => (
+      <section class:list={["path-part", { "is-soon": count(p) === 0 }]}>
+        <h2 class="path-part-title">
+          {p.part ? (
+            <>
+              <span class="path-part-id">Part {p.part.id}</span>
+              {p.part.title}
+              <span class="path-part-weeks">{p.part.weeks}</span>
+            </>
+          ) : (
+            <>
+              <span class="path-part-id">Start</span>
+              Setup
+            </>
+          )}
+        </h2>
+        {p.units.map((u) => (
+          <div class:list={["path-unit", { "is-soon": u.lessons.length === 0 }]}>
+            {u.unit && (
+              <h3 class="path-unit-title">
+                Unit {u.unit.n}: {u.unit.title}
+                {u.lessons.length === 0 && <span class="level level-nice">Coming soon</span>}
+              </h3>
+            )}
+            {u.lessons.length > 0 && (
+              <ol class="path-list">
+                {u.lessons.map((l) => (
+                  <li>
+                    <a href={lessonUrl(l)}><LessonLabel lesson={l} /> {l.data.title}</a>
+                    {l.data.optional && <span class="level level-nice">Optional</span>}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        ))}
+        {p.projects.length > 0 && (
+          <div class="path-unit path-projects">
+            <h3 class="path-unit-title">Big exercises</h3>
+            <ol class="path-list">
+              {p.projects.map((l) => (
+                <li>
+                  <a href={lessonUrl(l)}><LessonLabel lesson={l} /> {l.data.title}</a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </section>
+    ))}
   </div>
 </BaseLayout>

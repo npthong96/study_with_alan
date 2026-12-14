@@ -4,10 +4,11 @@ description: "How GPT-style decoder-only Transformers work, what causal attentio
 date: 2026-12-11
 topic: "LLM Basics"
 num: 2
+optional: true
 tags:
   - "LLM Basics"
 readingTime: 15
-intro: "Almost every modern LLM (GPT, Llama, Qwen, Gemma…) uses the same design: a <strong>decoder-only Transformer</strong>. Its key trick is <strong>causal attention</strong>: each token can look back, but never forward. You already know attention from ViT and DETR, so this lesson focuses on what is different."
+intro: "<strong>Optional.</strong> This page is about how attention works inside the model. You can skip it and still build agents; read it when you want to go deeper. Almost every modern LLM (GPT, Llama, Qwen, Gemma…) uses the same design: a <strong>decoder-only Transformer</strong>. Its key trick is <strong>causal attention</strong>: each token can look back, but never forward. You already know attention from ViT and DETR, so this lesson focuses on what is different."
 objectives:
   - "Describe the parts of a decoder-only Transformer."
   - "Explain causal attention and how the mask works."
@@ -56,7 +57,7 @@ quiz:
     explanation: "DETR is encoder–decoder, and its decoder outputs a set of boxes at once. LLMs write a sequence step by step."
 ---
 
-<section class="chapter" id="section-1">
+<section class="chapter" id="section-1" data-level="nice">
 <h2>1. Three kinds of Transformers</h2>
 <p>The first Transformer (2017) had two parts: an <strong>encoder</strong> that reads the input and a <strong>decoder</strong> that writes the output. Later, people found that you can keep just one part:</p>
 <table>
@@ -69,7 +70,7 @@ quiz:
 </table>
 <p>Decoder-only won for LLMs because it is simple and fits one task perfectly: <strong>predict the next token</strong>. Any text on the internet is training data for this task, and no labels are needed.</p>
 </section>
-<section class="chapter" id="section-2">
+<section class="chapter" id="section-2" data-level="nice">
 <h2>2. Inside a decoder-only model</h2>
 <figure class="figure">
   <svg id="arch" viewBox="0 0 520 430" role="img" aria-labelledby="arch-title">
@@ -105,7 +106,7 @@ quiz:
   <li>There is no cross-attention, because there is no encoder to look at.</li>
 </ol>
 </section>
-<section class="chapter" id="section-3">
+<section class="chapter" id="section-3" data-level="nice">
 <h2>3. Causal attention</h2>
 <p>In self-attention, each token makes a <em>query</em> and compares it with the <em>keys</em> of the other tokens. This gives a score for every pair. In a decoder-only model we add one rule:</p>
 <p class="note"><strong>A token may only look at itself and the tokens before it.</strong> It may never look at future tokens.</p>
@@ -122,7 +123,7 @@ quiz:
 </table>
 <p>The mask is a lower-triangle matrix: each token can look at itself and the tokens before it, never the tokens after it. In ViT or BERT attention there is no mask, so every token can look at every other token (bidirectional).</p>
 </section>
-<section class="chapter" id="section-4">
+<section class="chapter" id="section-4" data-level="nice">
 <h2>4. Training is parallel, generation is not</h2>
 <h3>Training: all positions at once</h3>
 <p>Thanks to the mask, one forward pass gives a prediction at <strong>every position</strong>. For the text "The cat sat on the mat", the model learns all of these at the same time:</p>
@@ -141,7 +142,7 @@ quiz:
 <p>When the model writes, it does not know the future text. So it must work in a loop: predict one token, add it to the input, and run again. This is called <strong>autoregressive</strong> generation.</p>
 <p>This loop is why long answers are slow, and why the next lessons talk about the <strong>KV cache</strong>: a way to avoid recomputing the old tokens in every step.</p>
 </section>
-<section class="chapter" id="section-5">
+<section class="chapter" id="section-5" data-level="nice">
 <h2>5. Compare with ViT and DETR</h2>
 <table>
   <thead><tr><th></th><th>ViT</th><th>DETR</th><th>Decoder-only LLM</th></tr></thead>
@@ -155,7 +156,7 @@ quiz:
 </table>
 <p>An interesting point: DETR has a "decoder", but it is <strong>not</strong> autoregressive. It predicts all boxes in parallel, because boxes have no natural order. Text has an order, so an LLM uses a causal mask and writes left to right.</p>
 </section>
-<section class="chapter" id="section-6">
+<section class="chapter" id="section-6" data-level="must">
 <h2>Key takeaways</h2>
 <ul>
   <li>Modern LLMs are <strong>decoder-only</strong> Transformers: embeddings → N blocks of masked self-attention + MLP → next-token probabilities.</li>

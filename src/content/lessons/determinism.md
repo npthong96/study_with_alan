@@ -3,11 +3,12 @@ title: "Determinism: Getting the Same Result Again"
 description: "Why the same prompt can give different answers, why even temperature 0 is not fully deterministic, and how to make LLM results reproducible."
 date: 2026-12-11
 topic: "LLM Basics"
-num: 9
+num: 8
+optional: true
 tags:
   - "LLM Basics"
 readingTime: 15
-intro: "You send the same prompt twice and get two different answers. Sometimes that is what you want; for tests, evaluation and debugging it is a problem. This lesson explains where the randomness comes from, why even <code>temperature=0</code> does not always fix it, and what you can do."
+intro: "<strong>Optional.</strong> This page is about why outputs can still change at temperature 0. You can skip it and still build agents; read it when you want to go deeper. You send the same prompt twice and get two different answers. Sometimes that is what you want; for tests, evaluation and debugging it is a problem. This lesson explains where the randomness comes from, why even <code>temperature=0</code> does not always fix it, and what you can do."
 objectives:
   - "Name the sources of different outputs for the same prompt."
   - "Explain why temperature 0 is not always deterministic."
@@ -56,22 +57,22 @@ quiz:
     explanation: "Exact strings break easily. Property checks and caching make tests stable."
 ---
 
-<section class="chapter" id="section-1">
+<section class="chapter" id="section-1" data-level="nice">
 <h2>1. Source 1: sampling</h2>
-<p>With temperature above 0, the model picks tokens at random (LLM Basics - 6). Different random choices early in the answer lead to completely different text later. This randomness is on purpose.</p>
+<p>With temperature above 0, the model picks tokens at random (LLM Basics - 5). Different random choices early in the answer lead to completely different text later. This randomness is on purpose.</p>
 <p>Two ways to control it:</p>
 <ul>
   <li><strong>Temperature 0</strong> (greedy): always take the most likely token.</li>
   <li><strong>A fixed seed:</strong> the random number generator gives the same sequence every time. Local tools (llama.cpp, Ollama, vLLM, Hugging Face) support a <code>seed</code>. Some APIs also accept a seed, but only promise "best effort".</li>
 </ul>
 </section>
-<section class="chapter" id="section-2">
+<section class="chapter" id="section-2" data-level="nice">
 <h2>2. Source 2: floating-point math on GPUs</h2>
 <p>Even with temperature 0, results can change. The reason is surprising: in floating-point math, <strong>the order of additions changes the result</strong>. <code>(a + b) + c</code> is not always exactly equal to <code>a + (b + c)</code>, because every step rounds to the nearest number the format can store.</p>
 <p>A GPU adds thousands of numbers in parallel, and the order can depend on how the work is split. Adding the same 32-bit numbers in a different order can give a slightly different sum, and one tiny difference can change which token wins.</p>
 <p>These tiny differences usually do not matter. But if two tokens have almost the same logit, a tiny change can switch which one is on top, and with greedy decoding the whole answer then goes a different way:</p>
 </section>
-<section class="chapter" id="section-3">
+<section class="chapter" id="section-3" data-level="nice">
 <h2>3. Source 3: batching and serving</h2>
 <p>On a server, your request is processed together with other users' requests (LLM Basics - 13). The batch size changes how the GPU splits the work, so it changes the order of additions, and so the numbers. Your result can depend on how busy the server is! Mixture-of-Experts models can add more variation, because routing tokens to experts can depend on the batch.</p>
 <p>Two more causes outside the math:</p>
@@ -81,7 +82,7 @@ quiz:
 </ul>
 <p>CV comparison: you have probably seen this in PyTorch. Training is not exactly repeatable unless you fix seeds and turn on deterministic algorithms, for example <code>torch.use_deterministic_algorithms(True)</code>, which is often slower. LLM serving has the same trade-off between speed and exact repeatability.</p>
 </section>
-<section class="chapter" id="section-4">
+<section class="chapter" id="section-4" data-level="nice">
 <h2>4. Practical checklist</h2>
 <table>
   <thead><tr><th>Goal</th><th>What to do</th></tr></thead>
@@ -94,7 +95,7 @@ quiz:
   </tbody>
 </table>
 </section>
-<section class="chapter" id="section-5">
+<section class="chapter" id="section-5" data-level="must">
 <h2>Key takeaways</h2>
 <ul>
   <li>Different outputs come from <strong>sampling</strong>, <strong>floating-point order</strong>, <strong>batching</strong>, and <strong>model or system changes</strong>.</li>

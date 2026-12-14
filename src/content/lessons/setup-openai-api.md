@@ -132,7 +132,7 @@ print("tokens:", resp.usage.prompt_tokens, "in,", resp.usage.completion_tokens, 
 <p>Check the parts of the answer you will use again and again:</p>
 <ul>
   <li><code>choices[0].message.content</code>: the text.</li>
-  <li><code>choices[0].finish_reason</code>: <code>"stop"</code> = finished, <code>"length"</code> = cut off by <code>max_tokens</code> (LLM Basics - 7).</li>
+  <li><code>choices[0].finish_reason</code>: <code>"stop"</code> = finished, <code>"length"</code> = cut off by <code>max_tokens</code> (LLM Basics - 6).</li>
   <li><code>usage</code>: input and output tokens. This is what you pay for (LLM Basics - 14).</li>
 </ul>
 <p>To see which models your key can use:</p>
@@ -142,7 +142,7 @@ print("tokens:", resp.usage.prompt_tokens, "in,", resp.usage.completion_tokens, 
 </section>
 <section class="chapter" id="section-5">
 <h2>5. Streaming</h2>
-<p>With <code>stream=True</code> you get the answer piece by piece, so the user sees text sooner (LLM Basics - 7). Ask for usage in the last chunk with <code>stream_options</code>:</p>
+<p>With <code>stream=True</code> you get the answer piece by piece, so the user sees text sooner (LLM Basics - 6). Ask for usage in the last chunk with <code>stream_options</code>:</p>
 <pre class="output" data-lang="python"><code>import time
 <span></span>
 start, first = time.perf_counter(), None

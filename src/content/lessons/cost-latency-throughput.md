@@ -70,7 +70,7 @@ quiz:
       <h2>2. Cost when you host the model</h2>
       <p>With your own GPU, you pay per hour, whether the GPU is busy or not:</p>
       <p class="note" style="text-align:center"><code>cost per 1M tokens = GPU price per hour ÷ (tokens per second × 3600) × 1,000,000</code></p>
-      <p>The key number is the <strong>throughput you really reach</strong>, which depends on batching (LLM Basics - 13) and on how busy the server is. A GPU that is busy 20% of the day makes every token 5× more expensive than a GPU that is always busy. Self-hosting usually wins only at high, steady volume, or when data rules require it.</p>
+      <p>The key number is the <strong>throughput you really reach</strong>, which depends on batching (the server answers many requests together; see the optional LLM Basics - 13) and on how busy the server is. A GPU that is busy 20% of the day makes every token 5× more expensive than a GPU that is always busy. Self-hosting usually wins only at high, steady volume, or when data rules require it.</p>
       </section>
       <section class="chapter" id="section-3">
       <h2>3. Latency words</h2>

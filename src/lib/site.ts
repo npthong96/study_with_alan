@@ -60,28 +60,113 @@ export async function getKindByTopic(kinds: Kind[]): Promise<{ topic: string; le
 }
 
 // Topic order for the AI agent path. Topics not listed here come last, by name.
-const PATH_TOPICS = ["LLM Basics", "LLM in Practice"];
-// Setup guides are mixed into the path: each one comes right after the page named here,
-// so theory and hands-on work take turns. A guide not listed here goes at the start.
-const PATH_GUIDE_AFTER: Record<string, string> = {
+const PATH_TOPICS = ["LLM Basics", "LLM in Practice", "Agents"];
+// Pages moved to another place on the path: each one comes right after the page named here.
+// If that page does not exist yet, a setup guide goes at the start and any other page at the end.
+// Setup guides not listed here also go at the start.
+const PATH_AFTER: Record<string, string> = {
   "setup-openai-api": "decoder-only-transformers", // first real API call early
   "setup-ollama": "context-window-kv-cache", // the guide fixes Ollama's context length
+  "project-part-a": "project-part-b", // model report card: do it on your inbox agent (Big exercise B)
 };
 const topicRank = (topic: string) => {
   const i = PATH_TOPICS.indexOf(topic);
   return i === -1 ? PATH_TOPICS.length : i;
 };
 
-/** Every page in one study order: topics in PATH_TOPICS order, setup guides mixed in. */
+/** Every page in one study order: topics in PATH_TOPICS order, with the PATH_AFTER moves applied. */
 export async function getPath(): Promise<Lesson[]> {
   const all = await getCollection("lessons");
-  const guides = all.filter((l) => l.data.kind === "guide").sort(learningOrder);
+  const isGuide = (l: Lesson) => l.data.kind === "guide";
+  const placed = (l: Lesson) => all.some((t) => t.id === PATH_AFTER[l.id]); // its target exists
+  const moved = all.filter(placed).sort(learningOrder);
   const main = all
-    .filter((l) => l.data.kind !== "guide")
+    .filter((l) => !placed(l) && !isGuide(l))
     .sort((a, b) => topicRank(a.data.topic) - topicRank(b.data.topic) || a.data.topic.localeCompare(b.data.topic) || learningOrder(a, b));
-  const path = guides.filter((g) => !main.some((l) => l.id === PATH_GUIDE_AFTER[g.id]));
-  for (const l of main) path.push(l, ...guides.filter((g) => PATH_GUIDE_AFTER[g.id] === l.id));
+  const start = all.filter((l) => !placed(l) && isGuide(l)).sort(learningOrder);
+  // A moved page whose target is not written yet goes at the end.
+  const end = main.filter((l) => l.id in PATH_AFTER);
+  const path = [...start];
+  const addWithFollowers = (l: Lesson) => {
+    path.push(l);
+    for (const m of moved.filter((m) => PATH_AFTER[m.id] === l.id)) addWithFollowers(m);
+  };
+  for (const l of main.filter((l) => !(l.id in PATH_AFTER))) addWithFollowers(l);
+  for (const l of end) addWithFollowers(l);
   return path;
+}
+
+// Parts and units of the study plan (llam_rag_agents.md). A unit holds the pages of one topic
+// with num from..to. Pages without a unit (setup guides moved into the path) join the unit
+// before them; big exercises (kind "project") are listed at the end of their part.
+export interface UnitInfo { n: number; title: string; topic?: string; from?: number; to?: number }
+export interface PartInfo { id: string; title: string; weeks: string; units: UnitInfo[]; projects?: string[] }
+export const PARTS: PartInfo[] = [
+  { id: "A", title: "LLM basics", weeks: "background", units: [
+    { n: 1, title: "How an LLM is built", topic: "LLM Basics", from: 1, to: 4 },
+    { n: 2, title: "How text is generated", topic: "LLM Basics", from: 5, to: 10 },
+    { n: 3, title: "Models and how to run them", topic: "LLM Basics", from: 11, to: 15 },
+  ] },
+  { id: "B", title: "Your first agent", weeks: "weeks 1–5", projects: ["project-part-b", "project-part-a"], units: [
+    { n: 4, title: "Prompt engineering", topic: "LLM in Practice", from: 1, to: 5 },
+    { n: 5, title: "Structured output", topic: "LLM in Practice", from: 6, to: 10 },
+    { n: 6, title: "Function calling / tool use", topic: "LLM in Practice", from: 11, to: 15 },
+    { n: 7, title: "Your first agent", topic: "Agents", from: 1, to: 5 },
+  ] },
+  { id: "C", title: "Knowledge for your agent: RAG", weeks: "weeks 6–10", units: [
+    { n: 8, title: "Embeddings and vector search" },
+    { n: 9, title: "A basic RAG pipeline as an agent tool" },
+    { n: 10, title: "Evaluating RAG" },
+    { n: 11, title: "Advanced RAG" },
+  ] },
+  { id: "D", title: "Reliable, safe and deployed agents", weeks: "weeks 11–16", units: [
+    { n: 12, title: "Context engineering and memory" },
+    { n: 13, title: "Observing and evaluating agents" },
+    { n: 14, title: "Frameworks, agent SDKs, MCP and multi-agent" },
+    { n: 15, title: "Safe agents: sandboxes, permissions and prompt injection" },
+    { n: 16, title: "Deploying agents" },
+  ] },
+  { id: "E", title: "Agents that see, and your final project", weeks: "weeks 17–20", units: [
+    { n: 17, title: "Multimodal input" },
+    { n: 18, title: "Turn a CV model into a tool" },
+    { n: 19, title: "Final project: build, evaluate, present" },
+  ] },
+];
+
+export interface PathUnit { unit: UnitInfo | null; lessons: Lesson[] }
+export interface PathPart { part: PartInfo | null; units: PathUnit[]; projects: Lesson[] }
+
+/** The path grouped by part and unit. Units without pages are kept (empty) so the page can show "coming soon". */
+export async function getPathParts(): Promise<PathPart[]> {
+  const path = await getPath();
+  const unitOf = (l: Lesson) =>
+    PARTS.flatMap((p) => p.units).find(
+      (u) => u.topic === l.data.topic && l.data.num >= (u.from ?? 0) && l.data.num <= (u.to ?? -1),
+    ) ?? null;
+  const start: Lesson[] = []; // setup guides before the first unit
+  const byUnit = new Map<number, Lesson[]>();
+  const projects = new Map<string, Lesson>();
+  let current: UnitInfo | null = null;
+  for (const l of path) {
+    if (l.data.kind === "project") { projects.set(l.id, l); continue; }
+    const u = l.data.kind === "guide" ? current : unitOf(l) ?? current;
+    if (u) current = u;
+    if (!u) start.push(l);
+    else byUnit.set(u.n, [...(byUnit.get(u.n) ?? []), l]);
+  }
+  const parts: PathPart[] = [];
+  if (start.length) parts.push({ part: null, units: [{ unit: null, lessons: start }], projects: [] });
+  for (const part of PARTS) {
+    const listed = (part.projects ?? []).map((id) => projects.get(id)).filter((l): l is Lesson => !!l);
+    listed.forEach((l) => projects.delete(l.id));
+    parts.push({ part, units: part.units.map((unit) => ({ unit, lessons: byUnit.get(unit.n) ?? [] })), projects: listed });
+  }
+  // Big exercises not listed in PARTS go to the part of their topic's last unit.
+  for (const l of projects.values()) {
+    const p = parts.find((x) => x.part?.units.some((u) => u.topic === l.data.topic)) ?? parts[parts.length - 1];
+    p.projects.push(l);
+  }
+  return parts;
 }
 
 /** Every tag with its lessons, sorted by name. */

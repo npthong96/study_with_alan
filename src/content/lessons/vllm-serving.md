@@ -4,10 +4,11 @@ description: "How LLM servers handle many users at once: continuous batching, Pa
 date: 2026-12-11
 topic: "LLM Basics"
 num: 13
+optional: true
 tags:
   - "LLM Basics"
 readingTime: 20
-intro: "Ollama is great for one person. But what if 100 people use your app at the same time? Then you need an <strong>inference server</strong> built for many users, like <strong>vLLM</strong>. This lesson explains the main ideas that make these servers fast, and how to start vLLM."
+intro: "<strong>Optional.</strong> This page is about serving models for many users. You can skip it and still build agents; read it when you want to go deeper. Ollama is great for one person. But what if 100 people use your app at the same time? Then you need an <strong>inference server</strong> built for many users, like <strong>vLLM</strong>. This lesson explains the main ideas that make these servers fast, and how to start vLLM."
 objectives:
   - "Explain why serving many users is different from running a model for yourself."
   - "Explain continuous batching and why it beats static batching."
@@ -56,19 +57,19 @@ quiz:
     explanation: "vLLM is built for high throughput with continuous batching and PagedAttention."
 ---
 
-      <section class="chapter" id="section-1">
+      <section class="chapter" id="section-1" data-level="nice">
       <h2>1. Why batching matters</h2>
       <p>Remember from LLM Basics - 12: writing one token means reading all the weights from memory. If you serve one user, the GPU reads 14 GB of weights to make one token, and most of its compute power sits idle.</p>
       <p>If you serve 32 users together in a <strong>batch</strong>, the GPU reads the weights once and makes 32 tokens, one for each user. The cost per token falls a lot. So batching is the key to serving cheaply. The question is <em>how</em> to batch.</p>
       </section>
-      <section class="chapter" id="section-2">
+      <section class="chapter" id="section-2" data-level="nice">
       <h2>2. Static vs. continuous batching</h2>
       <ul>
         <li><strong>Static batching:</strong> collect a group of requests, run them together until <em>all</em> are finished, then start the next group. Short answers finish early, and their slot stays empty while the longest answer finishes.</li>
         <li><strong>Continuous batching</strong> (also called in-flight or iteration-level batching): after every token step, finished requests leave and waiting requests join right away. Slots are almost never empty.</li>
       </ul>
       </section>
-      <section class="chapter" id="section-3">
+      <section class="chapter" id="section-3" data-level="nice">
       <h2>3. Other key ideas</h2>
       <h3>PagedAttention</h3>
       <p>The KV cache of each request grows token by token, and nobody knows the final length in advance. Older servers reserved one big block per request for the maximum length, which wasted a lot of memory. <strong>PagedAttention</strong>, the main idea of vLLM, stores the KV cache in small fixed-size blocks, like memory pages in an operating system. Little memory is wasted, so many more requests fit in one batch.</p>
@@ -79,7 +80,7 @@ quiz:
       <h3>Speculative decoding</h3>
       <p>A small, fast "draft" model guesses the next few tokens. The big model then checks all of them in <em>one</em> forward pass (like training, LLM Basics - 2) and keeps the ones that match its own choice. When the guesses are often right, you get several tokens for the price of one big step, with the same output quality.</p>
       </section>
-      <section class="chapter" id="section-4">
+      <section class="chapter" id="section-4" data-level="nice">
       <h2>4. Starting vLLM</h2>
 <pre class="output" data-lang="bash"><code>pip install vllm
 <span></span>
@@ -109,7 +110,7 @@ print(reply.choices[0].message.content)</code></pre>
       </table>
       <p>CV comparison: you may know NVIDIA Triton or TensorRT for detectors. The ideas are similar (batching, using the GPU fully), but LLM requests have very different lengths and keep growing, which is why continuous batching and paged memory matter so much.</p>
       </section>
-      <section class="chapter" id="section-5">
+      <section class="chapter" id="section-5" data-level="must">
       <h2>Key takeaways</h2>
       <ul>
         <li>Batching makes serving cheap: the weights are read once for many users.</li>

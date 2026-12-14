@@ -96,7 +96,7 @@ quiz:
 <ul>
   <li><strong>Size:</strong> <code>7B</code> = 7 billion parameters. Bigger is usually smarter but needs more memory.</li>
   <li><strong>Mixture of Experts:</strong> <code>30B-A3B</code> = 30B parameters in total, but only about 3B are <em>active</em> for each token. Faster than a dense 30B model, but all 30B must still fit in memory.</li>
-  <li><strong>Type:</strong> <code>Instruct</code> or <code>Chat</code> = tuned to follow instructions (LLM Basics - 3). <code>Base</code> = pretrained only.</li>
+  <li><strong>Type:</strong> <code>Instruct</code> or <code>Chat</code> = tuned to follow instructions (see the optional LLM Basics - 3). <code>Base</code> = pretrained only.</li>
   <li><strong>Format and quantization:</strong> <code>GGUF</code> is the file format for llama.cpp and Ollama; <code>Q4_K_M</code> means about 4-bit weights; <code>AWQ</code>, <code>GPTQ</code> and <code>FP8</code> are other compressed formats, common with vLLM.</li>
 </ul>
 </section>
