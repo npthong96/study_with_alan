@@ -3,6 +3,7 @@ import LessonLabel from "../../components/LessonLabel.astro";
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Quiz from "../../components/Quiz.astro";
+import ReadingArticle from "../../components/ReadingArticle.astro";
 import {
   buildToc, formatDate, LEVEL_LABEL, getLessons, getTopicLessons, lessonLabel, lessonUrl, tagUrl, type Lesson,
 } from "../../lib/site";
@@ -24,6 +25,11 @@ const prev = topicLessons[index - 1];
 const next = topicLessons[index + 1];
 const label = lessonLabel(lesson);
 ---
+{data.kind === "reading" ? (
+<BaseLayout title={data.title} description={data.description} section="/english/">
+  <ReadingArticle lesson={lesson} prev={prev} next={next}><Content /></ReadingArticle>
+</BaseLayout>
+) : (
 <BaseLayout title={`${label} · ${data.title}`} description={data.description}>
   <article class="lesson">
     <span class="tag">{data.topic}</span>
@@ -69,3 +75,4 @@ const label = lessonLabel(lesson);
     </nav>
   </article>
 </BaseLayout>
+)}

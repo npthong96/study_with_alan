@@ -1,0 +1,26 @@
+---
+// All English readings, newest first, as colored cards.
+import "../styles/reading.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDate, getLessons, lessonUrl } from "../lib/site";
+
+const intro = "Short conversations from a software and AI office, with difficult words in English and Vietnamese, grammar notes and a five-question exam.";
+const readings = await getLessons("reading");
+---
+<BaseLayout title="English" description={intro}>
+  <div class="reading">
+    <header class="reading-head">
+      <h1>English</h1>
+      <p>{intro}</p>
+    </header>
+    <ul class="reading-list">
+      {readings.map((r) => (
+        <li>
+          <h2><a href={lessonUrl(r)}>{r.data.title}</a></h2>
+          <p>{r.data.description}</p>
+          <p class="reading-meta"><time datetime={formatDate(r.data.date)}>{formatDate(r.data.date)}</time> · {r.data.readingTime} min</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>

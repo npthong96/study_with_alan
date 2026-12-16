@@ -1,12 +1,15 @@
 ---
 import { url } from "../lib/site";
 
-const path = Astro.url.pathname.replace(/\/$/, "");
+// section: menu path to mark as current when the page URL is in another section (English readings)
+const { section } = Astro.props as { section?: string };
+const path = (section ? url(section) : Astro.url.pathname).replace(/\/$/, "");
 const links = [
   { href: url("/"), label: "Home" },
   { href: url("/lessons/"), label: "Daily Lessons" },
   { href: url("/practice/"), label: "Practice" },
   { href: url("/exercises/"), label: "Exercises" },
+  { href: url("/english/"), label: "English" },
   { href: url("/tags/"), label: "Topics" },
   { href: url("/archive/"), label: "Archive" },
   { href: url("/about/"), label: "About" },

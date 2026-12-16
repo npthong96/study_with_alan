@@ -7,8 +7,9 @@ import { SITE_TITLE } from "../lib/site";
 interface Props {
   title?: string;
   description?: string;
+  section?: string; // menu path to mark as current, e.g. "/english/"
 }
-const { title, description = "A quiet learning journal: one short lesson a day, in simple English, with a quiz." } = Astro.props;
+const { title, section, description = "A quiet learning journal: one short lesson a day, in simple English, with a quiz." } = Astro.props;
 const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
 ---
 <!doctype html>
@@ -26,7 +27,7 @@ const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
     </script>
   </head>
   <body>
-    <Header />
+    <Header section={section} />
     <main class="container">
       <slot />
     </main>

@@ -4,7 +4,7 @@ import LessonLabel from "../components/LessonLabel.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getPathParts, lessonUrl } from "../lib/site";
 
-const intro = "Every page on this site, in the order to study it, grouped into parts and units. Start at the top and go down; pages marked “Optional” go deeper and can be skipped.";
+const intro = "Every AI agent page on this site, in the order to study it, grouped into parts and units. Start at the top and go down; pages marked “Optional” go deeper and can be skipped.";
 const parts = await getPathParts();
 const count = (p: (typeof parts)[number]) =>
   p.units.reduce((n, u) => n + u.lessons.length, 0) + p.projects.length;

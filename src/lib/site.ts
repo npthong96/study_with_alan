@@ -30,7 +30,7 @@ export const lessonLabel = (lesson: Lesson) =>
   lesson.data.label ?? `${lesson.data.topic} - ${lesson.data.num}`;
 
 // Learning order for pages with the same num: guide, lesson, then its practice, then the part's project.
-const KIND_ORDER = { guide: 0, lesson: 1, practice: 2, project: 3 } as const;
+const KIND_ORDER = { guide: 0, lesson: 1, practice: 2, project: 3, reading: 4 } as const;
 const learningOrder = (a: Lesson, b: Lesson) =>
   a.data.num - b.data.num || KIND_ORDER[a.data.kind] - KIND_ORDER[b.data.kind];
 
@@ -74,9 +74,9 @@ const topicRank = (topic: string) => {
   return i === -1 ? PATH_TOPICS.length : i;
 };
 
-/** Every page in one study order: topics in PATH_TOPICS order, with the PATH_AFTER moves applied. */
+/** Every AI agent page (no English readings) in one study order: topics in PATH_TOPICS order, with the PATH_AFTER moves applied. */
 export async function getPath(): Promise<Lesson[]> {
-  const all = await getCollection("lessons");
+  const all = await getCollection("lessons", (l) => l.data.kind !== "reading");
   const isGuide = (l: Lesson) => l.data.kind === "guide";
   const placed = (l: Lesson) => all.some((t) => t.id === PATH_AFTER[l.id]); // its target exists
   const moved = all.filter(placed).sort(learningOrder);

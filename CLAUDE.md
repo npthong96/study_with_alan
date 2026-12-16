@@ -29,9 +29,11 @@ as fast as possible**. It is not a full course in LLM theory.
 - Prefer SVG, Mermaid and CSS figures over online JPG images.
 - No interactive labs or simulations (sliders, calculators, playgrounds
   and the scripts that run them). Folded hint and solution boxes are fine.
+  The quiz and the word practice in English readings are allowed.
 
 ## Content
-- Write all posts in Simple English.
+- Write all posts in Simple English (except the conversations in
+  English readings, see "English Reading Pages").
 - Include a title, date, topic, learning objectives, explanation,
   examples, key takeaways.
 - Every lesson must include a quiz with 3–5 questions and answer explanations.
@@ -41,6 +43,52 @@ as fast as possible**. It is not a full course in LLM theory.
   and a reusable `Quiz.astro` component.
 - Support answer selection, scoring, feedback and retry.
 - Each lesson supplies only its question data; never duplicate quiz logic.
+
+## English Reading Pages
+These pages help Alan practice English. They are separate from the AI
+lessons: the Mission, "Must know / Nice to read" and Code Examples rules
+do not apply to them.
+- One Markdown file per reading in `src/content/lessons/english/`, with
+  `kind: "reading"`, `topic: "English Reading"` and the next `num`.
+  Readings are listed on `/english/` and are not on the AI agent path.
+- Content: a daily conversation in a software/AI office.
+- People in the conversation, examples and exam are only Alan, Khoi,
+  Truong and Vincent. Do not use other names.
+- The purpose is to improve reading skill, so the conversation does not
+  need Simple English. Write real "English in use", the way people
+  really talk at work: idioms, phrasal verbs, advanced words and
+  advanced grammar are all fine. Explain the difficult ones in `words`
+  and `grammar`; keep those explanations in Simple English.
+- Sections, in this order, with these ids:
+  1. `conversation`: the people, then the chat. Mark difficult words
+     with `<mark>`.
+  2. `words`: every marked word, with its English meaning, an example
+     and the Vietnamese meaning.
+  3. `grammar`: difficult grammar taken from the conversation, each
+     pattern with a short note in Vietnamese.
+  4. `takeaways`: key takeaways.
+- Word practice: every reading has a "Practice the words" section right
+  after `words`, made with SurveyJS (`WordPractice.astro` and
+  `src/lib/word-practice.js`). `ReadingArticle.astro` adds it.
+  - Three question types: choose the Vietnamese from English, choose the
+    English from Vietnamese, type the English from Vietnamese.
+  - The questions are made from the word cards in `words` (`<h3>` = the
+    English, `class="vi"` = the Vietnamese). Never write question data or
+    copy the logic for one reading.
+  - Keep SurveyJS's own style; the 5 soft colors do not apply to it.
+  - No backend: do not save or send any answers or results.
+  - Load SurveyJS only when the reader presses Start, because it is large.
+- Exam: 5 questions with 5 choices each and answer explanations, in the
+  `quiz` front matter. Mix reading, vocabulary and grammar questions.
+- Design: colorful, with at most 5 soft colors (sky, peach, mint,
+  lavender, butter, defined in `src/styles/reading.css`). Do not add
+  other colors. Check both light and dark mode.
+- Do not use the AI lesson style here: no level badges, number labels or
+  numbered contents box. Use `ReadingArticle.astro` and `reading.css`.
+- The file name is the URL (`/lessons/<file-name>/`, without `english/`),
+  so it must be different from every other lesson file name.
+- Copy the structure of `english/english-standup-meeting.md` for a new
+  reading.
 
 ## Code Examples
 - Call models with the OpenAI API (`from openai import OpenAI`), pointed

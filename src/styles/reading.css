@@ -1,0 +1,120 @@
+/* English reading pages: their own look, separate from the AI lesson style.
+   Only five soft colors are used; text and buttons use one dark ink color. */
+.reading {
+  --sky: #dcebf7;
+  --peach: #fde3d3;
+  --mint: #dcf0e1;
+  --lavender: #e8e1f5;
+  --butter: #fdf0c4;
+  --accent: #33415c; /* ink: links, buttons, focus */
+  max-width: 800px;
+  margin: 44px auto 80px;
+}
+[data-theme="dark"] .reading {
+  --sky: #26394a;
+  --peach: #4a3329;
+  --mint: #28412f;
+  --lavender: #3a3150;
+  --butter: #473e1f;
+  --accent: #d5deee;
+}
+
+/* Reading text is aligned on both left and right (Alan's rule) */
+.reading-head p, .reading-head li, .reading-body p, .reading-body li { text-align: justify; hyphens: auto; }
+
+/* Top of the page */
+.reading-head { background: var(--sky); border-radius: 18px; padding: 32px 36px; }
+.reading-head h1 { margin: 6px 0 18px; font-size: clamp(30px, 5vw, 42px); }
+.reading-head h2 { margin: 0 0 6px; font-size: 19px; }
+.reading-head > :last-child { margin-bottom: 0; }
+.reading-head li { margin: 2px 0; }
+.reading .reading-meta { margin: 0; font: 14px/1.6 var(--sans); color: var(--muted); text-align: left; }
+
+/* Links to the parts of the page; each part's title has the same color as its link */
+.reading-nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+.reading-nav a { flex: 1 1 auto; padding: 9px 16px; border-radius: 10px; font: 600 15px/1.5 var(--sans); color: var(--text); text-align: center; text-decoration: none; }
+.reading-nav a:hover { text-decoration: underline; }
+.reading section { margin-top: 56px; }
+/* Dotted line between sections: round dots in the five soft colors, a little darker so they show on the page */
+.reading section:not(#conversation)::before {
+  content: "";
+  display: block;
+  height: 8px;
+  margin-bottom: 52px;
+  --dot: 3.5px, transparent 4px;
+  background-image:
+    radial-gradient(circle at 10% 50%, color-mix(in srgb, var(--sky) 82%, var(--text)) var(--dot)),
+    radial-gradient(circle at 30% 50%, color-mix(in srgb, var(--peach) 82%, var(--text)) var(--dot)),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--mint) 82%, var(--text)) var(--dot)),
+    radial-gradient(circle at 70% 50%, color-mix(in srgb, var(--lavender) 82%, var(--text)) var(--dot)),
+    radial-gradient(circle at 90% 50%, color-mix(in srgb, var(--butter) 82%, var(--text)) var(--dot));
+  background-size: 100px 8px;
+  background-repeat: round no-repeat;
+}
+.reading section > h2 { width: fit-content; padding: 4px 16px; border-radius: 10px; }
+.reading-nav a[href="#conversation"], #conversation > h2 { background: var(--sky); }
+.reading-nav a:is([href="#words"], [href="#practice"]), :is(#words, #practice) > h2 { background: var(--butter); }
+.reading-nav a[href="#grammar"], #grammar > h2 { background: var(--lavender); }
+.reading-nav a[href="#takeaways"], #takeaways > h2 { background: var(--mint); }
+.reading-nav a[href="#exam"], #exam > h2 { background: var(--peach); }
+
+/* Conversation: chat bubbles, one color per person (s1 to s4); s2 speaks from the right */
+.reading .say { width: fit-content; max-width: 86%; margin: 0 0 14px; padding: 12px 20px 14px; border-radius: 18px 18px 18px 4px; }
+.reading .say.s2 { margin-left: auto; border-radius: 18px 18px 4px 18px; }
+.say .speaker { display: block; font: 700 14px/1.6 var(--sans); }
+.s1 { background: var(--sky); }
+.s2 { background: var(--peach); }
+.s3 { background: var(--mint); }
+.s4 { background: var(--lavender); }
+.reading mark { background: var(--butter); color: inherit; padding: 1px 5px; border-radius: 5px; }
+[data-theme="dark"] .reading mark { text-decoration: underline; text-underline-offset: 4px; }
+.cast { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 0 0 24px; padding: 0; font: 15px/1.5 var(--sans); }
+.cast li { margin: 0; padding: 5px 14px; border-radius: 10px; }
+
+/* Word cards and grammar cards take the five colors in turn */
+.words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+.words li { display: flex; flex-direction: column; margin: 0; padding: 18px 20px; border-radius: 14px; background: var(--card); font-size: 17px; line-height: 1.6; }
+.words :is(h3, p) { margin: 0; text-align: left; hyphens: manual; }
+.words h3 { font-size: 21px; }
+.words .ipa { font: 14px/1.6 var(--sans); color: var(--muted); margin-bottom: 8px; }
+.words .example { font-style: italic; margin-bottom: 12px; }
+.words .vi { margin-top: auto; }
+.reading .vi { padding: 7px 14px; border-radius: 9px; background: var(--bg); }
+.grammar-card { margin: 0 0 22px; padding: 22px 26px; border-radius: 14px; background: var(--card); }
+.grammar-card h3 { margin: 0 0 8px; }
+.grammar-card :is(p, ul) { margin-bottom: 14px; }
+.grammar-card > :last-child { margin-bottom: 0; }
+.grammar-card .example { font-size: 21px; line-height: 1.5; text-align: left; }
+.words li, .grammar-card { --card: var(--sky); }
+:is(.words li, .grammar-card):nth-of-type(5n + 2) { --card: var(--peach); }
+:is(.words li, .grammar-card):nth-of-type(5n + 3) { --card: var(--mint); }
+:is(.words li, .grammar-card):nth-of-type(5n + 4) { --card: var(--lavender); }
+:is(.words li, .grammar-card):nth-of-type(5n) { --card: var(--butter); }
+
+/* Exam */
+.reading .quiz-question { border: 0; margin-bottom: 20px; }
+.reading .quiz-option { padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; }
+.reading .quiz-option.is-correct { background: var(--mint); color: var(--text); }
+.reading .quiz-option.is-wrong { background: var(--peach); color: var(--text); }
+.reading .quiz-feedback { color: var(--text); }
+.reading .btn { border-radius: 10px; padding: 11px 20px; }
+
+/* List of readings (/english/) */
+.reading-list { list-style: none; margin: 20px 0 0; padding: 0; }
+.reading-list li { margin: 0 0 16px; padding: 24px 28px; border-radius: 14px; background: var(--card); }
+.reading-list li { --card: var(--butter); }
+.reading-list li:nth-of-type(4n + 2) { --card: var(--mint); }
+.reading-list li:nth-of-type(4n + 3) { --card: var(--lavender); }
+.reading-list li:nth-of-type(4n) { --card: var(--peach); }
+.reading-list h2 { margin: 0 0 8px; font-size: 24px; }
+.reading-list h2 a { color: var(--text); text-decoration: none; }
+.reading-list h2 a:hover { text-decoration: underline; }
+.reading-list p { margin: 0 0 8px; }
+
+@media (max-width: 600px) {
+  .reading { margin-top: 24px; }
+  .reading-head { padding: 24px 22px; }
+  .reading .say { max-width: 94%; }
+  .words { grid-template-columns: 1fr; }
+  .grammar-card { padding: 20px; }
+}
