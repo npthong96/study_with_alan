@@ -1,7 +1,7 @@
 ---
 import { url } from "../lib/site";
 
-// section: menu path to mark as current when the page URL is in another section (English readings)
+// section: menu path to mark as current when the page URL is in another section (English and Japanese pages)
 const { section } = Astro.props as { section?: string };
 const path = (section ? url(section) : Astro.url.pathname).replace(/\/$/, "");
 const links = [
@@ -10,6 +10,7 @@ const links = [
   { href: url("/practice/"), label: "Practice" },
   { href: url("/exercises/"), label: "Exercises" },
   { href: url("/english/"), label: "English" },
+  { href: url("/japanese/"), label: "Japanese" },
   { href: url("/tags/"), label: "Topics" },
   { href: url("/archive/"), label: "Archive" },
   { href: url("/about/"), label: "About" },

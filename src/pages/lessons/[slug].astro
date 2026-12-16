@@ -25,8 +25,8 @@ const prev = topicLessons[index - 1];
 const next = topicLessons[index + 1];
 const label = lessonLabel(lesson);
 ---
-{data.kind === "reading" ? (
-<BaseLayout title={data.title} description={data.description} section="/english/">
+{data.kind === "reading" || data.kind === "japanese" ? (
+<BaseLayout title={data.title} description={data.description} section={data.kind === "japanese" ? "/japanese/" : "/english/"}>
   <ReadingArticle lesson={lesson} prev={prev} next={next}><Content /></ReadingArticle>
 </BaseLayout>
 ) : (

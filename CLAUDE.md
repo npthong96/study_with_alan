@@ -89,6 +89,13 @@ do not apply to them.
   so it must be different from every other lesson file name.
 - Copy the structure of `english/english-standup-meeting.md` for a new
   reading.
+- Word list: `word_list.md` keeps the difficult words of all readings.
+  - Before writing a new reading, pick a few random words (about 3–5)
+    from it and use them naturally in the new conversation, so Alan
+    meets old words again.
+  - After generating a page, add its difficult words (from `words`) to
+    the list: same line, separated by `; `, words only (no meanings),
+    no duplicates.
 
 ## Code Examples
 - Call models with the OpenAI API (`from openai import OpenAI`), pointed

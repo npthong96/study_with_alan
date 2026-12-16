@@ -1,0 +1,30 @@
+---
+// One listing page of colored cards (English readings or Japanese lessons), in the order given.
+import "../styles/reading.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDate, lessonUrl, type Lesson } from "../lib/site";
+
+interface Props {
+  title: string;
+  intro: string;
+  lessons: Lesson[];
+}
+const { title, intro, lessons } = Astro.props;
+---
+<BaseLayout title={title} description={intro}>
+  <div class="reading">
+    <header class="reading-head">
+      <h1>{title}</h1>
+      <p>{intro}</p>
+    </header>
+    <ul class="reading-list">
+      {lessons.map((l) => (
+        <li>
+          <h2><a href={lessonUrl(l)}>{l.data.title}</a></h2>
+          <p>{l.data.description}</p>
+          <p class="reading-meta"><time datetime={formatDate(l.data.date)}>{formatDate(l.data.date)}</time> · {l.data.readingTime} min</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>

@@ -1,0 +1,10 @@
+---
+// All Japanese lessons, in learning order (hiragana_path.md).
+import ReadingList from "../components/ReadingList.astro";
+import { getTopicLessons } from "../lib/site";
+---
+<ReadingList
+  title="Japanese"
+  intro="Learn hiragana step by step: at most five new characters in each lesson, with similar Vietnamese sounds and the writing steps."
+  lessons={await getTopicLessons("Hiragana")}
+/>

@@ -1,4 +1,4 @@
-/* English reading pages: their own look, separate from the AI lesson style.
+/* English reading pages and Japanese lessons: their own look, separate from the AI lesson style.
    Only five soft colors are used; text and buttons use one dark ink color. */
 .reading {
   --sky: #dcebf7;
@@ -36,7 +36,7 @@
 .reading-nav a:hover { text-decoration: underline; }
 .reading section { margin-top: 56px; }
 /* Dotted line between sections: round dots in the five soft colors, a little darker so they show on the page */
-.reading section:not(#conversation)::before {
+.reading section:not(#conversation, #characters)::before {
   content: "";
   display: block;
   height: 8px;
@@ -52,7 +52,7 @@
   background-repeat: round no-repeat;
 }
 .reading section > h2 { width: fit-content; padding: 4px 16px; border-radius: 10px; }
-.reading-nav a[href="#conversation"], #conversation > h2 { background: var(--sky); }
+.reading-nav a[href="#conversation"], :is(#conversation, #characters) > h2 { background: var(--sky); }
 .reading-nav a:is([href="#words"], [href="#practice"]), :is(#words, #practice) > h2 { background: var(--butter); }
 .reading-nav a[href="#grammar"], #grammar > h2 { background: var(--lavender); }
 .reading-nav a[href="#takeaways"], #takeaways > h2 { background: var(--mint); }
@@ -91,6 +91,19 @@
 :is(.words li, .grammar-card):nth-of-type(5n + 4) { --card: var(--lavender); }
 :is(.words li, .grammar-card):nth-of-type(5n) { --card: var(--butter); }
 
+/* Japanese lessons: Japanese text and character cards */
+.reading [lang="ja"] { font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; }
+.reading .words + p { margin-top: 24px; }
+.words .kana { font-size: 72px; font-weight: 400; line-height: 1.25; }
+/* Review lessons: small cards with only the character and its romaji */
+.words.review { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.words.review li { align-items: center; padding: 10px 4px; }
+.words.review .kana { font-size: 40px; }
+.words.review .sound { margin: 0; }
+.words .sound { font-weight: 700; margin-bottom: 8px; }
+.words ol { margin: 0 0 12px; padding-left: 22px; }
+.words ol li { display: list-item; padding: 0; background: none; text-align: left; }
+
 /* Exam */
 .reading .quiz-question { border: 0; margin-bottom: 20px; }
 .reading .quiz-option { padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; }
@@ -99,7 +112,7 @@
 .reading .quiz-feedback { color: var(--text); }
 .reading .btn { border-radius: 10px; padding: 11px 20px; }
 
-/* List of readings (/english/) */
+/* List of readings and lessons (/english/, /japanese/) */
 .reading-list { list-style: none; margin: 20px 0 0; padding: 0; }
 .reading-list li { margin: 0 0 16px; padding: 24px 28px; border-radius: 14px; background: var(--card); }
 .reading-list li { --card: var(--butter); }

@@ -1,24 +1,37 @@
 ---
-// Word practice for English readings. All logic lives in src/lib/word-practice.js;
-// the words are read from the word cards on the page. SurveyJS keeps its own style.
+// Word practice for English readings, or hiragana practice when kanaWords is given.
+// All logic lives in src/lib/word-practice.js and src/lib/kana-practice.js;
+// the words or characters are read from the cards on the page. SurveyJS keeps its own style.
+interface Props {
+  kanaWords?: { ja: string; romaji: string; vi: string }[]; // words mixed with the characters
+}
+const { kanaWords } = Astro.props;
 ---
-<div data-word-practice>
+<div data-word-practice data-kana-words={kanaWords && JSON.stringify(kanaWords)}>
   <div data-practice="intro">
-    <p>Each round asks every word once: choose the Vietnamese, choose the English, or type the English. Play three rounds to practice each word in all three ways.</p>
+    {kanaWords ? (
+      <p>Each round mixes the characters with real words. Read the hiragana and type it in the alphabet, or find the hiragana for the letters. Play two rounds to practice everything in both directions.</p>
+    ) : (
+      <p>Each round asks every word once: choose the Vietnamese, choose the English, or type the English. Play three rounds to practice each word in all three ways.</p>
+    )}
     <button class="btn" type="button" data-practice="start">Start</button>
-    <noscript>Please turn on JavaScript to practice the words.</noscript>
+    <noscript>Please turn on JavaScript to practice.</noscript>
   </div>
   <div data-practice="survey"></div>
   <p class="sr-only" data-practice="status" aria-live="polite"></p>
   <p class="quiz-actions" data-practice="after" hidden>
     <button class="btn" type="button" data-practice="again">New round</button>
-    <button class="btn secondary" type="button" data-practice="retry">Practice the missed words</button>
+    <button class="btn secondary" type="button" data-practice="retry">Practice the missed ones</button>
   </p>
   <p data-practice="error" role="alert" hidden>The practice could not load. Check your connection and try again.</p>
 </div>
 
 <script>
   import { initWordPractice } from "../lib/word-practice.js";
+  import { initKanaPractice } from "../lib/kana-practice.js";
 
-  document.querySelectorAll<HTMLElement>("[data-word-practice]").forEach(initWordPractice);
+  document.querySelectorAll<HTMLElement>("[data-word-practice]").forEach((el) => {
+    if (el.dataset.kanaWords) initKanaPractice(el, JSON.parse(el.dataset.kanaWords));
+    else initWordPractice(el);
+  });
 </script>

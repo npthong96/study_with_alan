@@ -1,15 +1,17 @@
-// Word practice for English readings, built with SurveyJS (survey-core + survey-js-ui).
-// The words come from the word cards on the page, so a reading needs no extra data.
+// Word practice, built with SurveyJS (survey-core + survey-js-ui).
+// initPractice runs the rounds for any "deck": { words, types, buildQuestion, isTypedCorrect, pair }.
+// This file has the deck for English readings; the hiragana deck is in kana-practice.js.
+// The English words come from the word cards on the page, so a reading needs no extra data.
 // Nothing is saved or sent anywhere: the results are gone when the page is closed.
 // The questions, buttons, messages and result page use SurveyJS's own style (Alan's rule).
 //
 // One round asks every word once. The question type of a word changes each round,
-// so after three rounds every word was practiced in all three ways.
+// so after one round per type (three in English) every word was practiced in all the ways.
 
 import surveyCss from "survey-core/survey-core.min.css?url";
 
 const TYPES = ["en-vi", "vi-en", "type-en"];
-const CHOICES = 4;
+export const CHOICES = 4;
 
 /** Read { en, vi } from the word cards: <li><h3>word</h3> ... <p class="vi">meaning</p></li> */
 export function readWords(root = document) {
@@ -21,12 +23,12 @@ export function readWords(root = document) {
 
 /** Ignore capital letters, spaces, hyphens and a leading "to": "Trade off" = "trade-off". */
 const normalize = (text) => text.trim().toLowerCase().replace(/^to\s+/, "").replace(/[^a-z0-9]/g, "");
-export const isTypedCorrect = (typed, word) => normalize(typed) === normalize(word);
+export const isTypedCorrect = (typed, word) => normalize(typed) === normalize(word.en);
 
 /** First letter of each word, as a hint: "run into" -> "r__ i___" */
 const hint = (text) => text.replace(/[a-z0-9]+/gi, (w) => w[0] + "_".repeat(w.length - 1));
 
-function shuffle(list) {
+export function shuffle(list) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -37,11 +39,14 @@ function shuffle(list) {
 
 const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** The SurveyJS question for one word. */
+/** Settings for every question in every deck. */
+export const commonSettings = {
+  isRequired: true, requiredErrorText: "Please answer first.", descriptionLocation: "underInput",
+};
+
+/** The SurveyJS question for one English word. */
 function buildQuestion({ word, type }, allWords, name) {
-  const common = {
-    name, isRequired: true, requiredErrorText: "Please answer first.", descriptionLocation: "underInput",
-  };
+  const common = { ...commonSettings, name };
   if (type === "type-en") {
     return {
       ...common, type: "text", title: `Type in English: “${word.vi}”`,
@@ -58,9 +63,10 @@ function buildQuestion({ word, type }, allWords, name) {
   };
 }
 
+// missed: [word, meaning] pairs
 function resultHtml(total, missed) {
-  const list = missed.map((w) => `<li><b>${escapeHtml(w.en)}</b>: ${escapeHtml(w.vi)}</li>`).join("");
-  return `<h3>Score: ${total - missed.length} / ${total}</h3>` + (list && `<p>Words to learn again:</p><ul>${list}</ul>`);
+  const list = missed.map(([word, meaning]) => `<li><b>${escapeHtml(word)}</b>: ${escapeHtml(meaning)}</li>`).join("");
+  return `<h3>Score: ${total - missed.length} / ${total}</h3>` + (list && `<p>To learn again:</p><ul>${list}</ul>`);
 }
 
 /** Add the SurveyJS style sheet to the page (once) and wait until it is ready. */
@@ -90,8 +96,13 @@ async function loadSurveyJS() {
   return { Model: core.Model, renderSurvey: ui.renderSurvey, light: light.default, dark: dark.default };
 }
 
-export function initWordPractice(container) {
-  const allWords = readWords();
+export const initWordPractice = (container) =>
+  initPractice(container, {
+    words: readWords(), types: TYPES, buildQuestion, isTypedCorrect, pair: (w) => [w.en, w.vi],
+  });
+
+export function initPractice(container, deck) {
+  const allWords = deck.words;
   const find = (name) => container.querySelector(`[data-practice="${name}"]`);
   const surveyEl = find("survey");
   const root = document.documentElement;
@@ -107,7 +118,7 @@ export function initWordPractice(container) {
   async function start(words) {
     lib ??= await loadSurveyJS();
     // The type depends on the word's place on the page, so it changes every round.
-    const tasks = shuffle(words).map((word) => ({ word, type: TYPES[(allWords.indexOf(word) + round) % TYPES.length] }));
+    const tasks = shuffle(words).map((word) => ({ word, type: deck.types[(allWords.indexOf(word) + round) % deck.types.length] }));
     if (words === allWords) round += 1; // practicing missed words does not count as a round
     missed = [];
 
@@ -119,7 +130,7 @@ export function initWordPractice(container) {
       showPrevButton: false,
       pageNextText: "Check",
       completeText: "Check",
-      pages: tasks.map((task, i) => ({ elements: [buildQuestion(task, allWords, `q${i}`)] })),
+      pages: tasks.map((task, i) => ({ elements: [deck.buildQuestion(task, allWords, `q${i}`)] })),
     });
     applyTheme();
 
@@ -128,11 +139,11 @@ export function initWordPractice(container) {
       const question = survey.currentPage.questions[0];
       if (question.readOnly) return;
       options.allow = false;
-      const { word, type } = tasks[survey.currentPageNo];
-      const ok = type === "type-en" ? isTypedCorrect(question.value, word.en) : question.value === question.correctAnswer;
+      const { word } = tasks[survey.currentPageNo];
+      const ok = question.getType() === "text" ? deck.isTypedCorrect(question.value, word) : question.value === question.correctAnswer;
       if (!ok) missed.push(word);
       question.readOnly = true;
-      question.description = `${ok ? "✓ Correct." : "✗ Incorrect."} ${word.en}: ${word.vi}`;
+      question.description = `${ok ? "✓ Correct." : "✗ Incorrect."} ${deck.pair(word).join(": ")}`;
       survey.pageNextText = "Next";
       survey.completeText = "See result";
       find("status").textContent = question.description; // read aloud by screen readers
@@ -145,7 +156,7 @@ export function initWordPractice(container) {
       find("status").textContent = "";
     });
     survey.onComplete.add(() => {
-      survey.completedHtml = resultHtml(tasks.length, missed);
+      survey.completedHtml = resultHtml(tasks.length, missed.map(deck.pair));
       find("after").hidden = false;
       find("retry").hidden = missed.length === 0;
     });
