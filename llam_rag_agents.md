@@ -2,7 +2,7 @@
 
 - **No references in pages.** Do not add a references list, a "References" section, or a `references:` field to any lesson, practice, guide or big exercise page. This applies to all pages written in the future too.
 - **No interactive labs in pages.** Do not add interactive labs (folded "Interactive lab" boxes with sliders, buttons, calculators or playgrounds, and the scripts that run them) to any page. Explain with text, tables, code and static SVG figures instead. The quiz stays, and folded hint and solution boxes on practice pages are fine. This applies to all pages written in the future too.
-- **All other writing rules are in `CLAUDE.md`**: the Mission (practice first, as fast as possible), "Must know" / "Nice to read" on every section, example outputs instead of running code, introduce an API before using it, and a "Useful APIs" recall in every exercise section.
+- **All other writing rules are in `rules/ai_agens_rules.md`** (general rules: `CLAUDE.md`): the Mission (practice first, as fast as possible), "Must know" / "Nice to read" on every section, example outputs instead of running code, introduce an API before using it, and a "Useful APIs" recall in every exercise section.
 
 ---
 
@@ -12,7 +12,7 @@
 - **Order = study order.** Every unit lists what it *builds on*; it only uses ideas and APIs from earlier units. Read the units from top to bottom.
 - **A unit** is about 5 short lessons (one site page each) plus one practice. On the site, practice pages are called "Practice - Lesson N", where N is the unit number.
 - **One growing project.** From Unit 4, every practice adds a reusable piece to one repo, `agent-lab/`. You never throw practice code away: by the end, the practices together are your agent. Each practice says which file it adds.
-- **Libraries / APIs (new)** lists what a unit introduces. Later units only use what is already introduced (rule in `CLAUDE.md`).
+- **Libraries / APIs (new)** lists what a unit introduces. Later units only use what is already introduced (rule in `rules/ai_agens_rules.md`).
 - **Time:** about 8–10 hours a week, about one unit a week. Big exercises take about one week each.
 
 **Milestones**
